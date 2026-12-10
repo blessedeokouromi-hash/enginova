@@ -1,0 +1,9 @@
+{
+  "name": "enginova",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ENGINOVA — Global Engineering Intelligence. Modular engineering calculation platform.",
+  "scripts": {
+    "test": "node --test engine/tests/"
+  }
+}

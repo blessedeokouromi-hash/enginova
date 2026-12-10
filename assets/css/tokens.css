@@ -1,0 +1,45 @@
+/* ENGINOVA design tokens — professional engineering aesthetic */
+:root {
+  --bg: #0C121D;
+  --surface: #131B2A;
+  --surface-2: #1A2438;
+  --line: #263349;
+  --text: #E8EDF5;
+  --muted: #9AA8BE;
+  --accent: #3B82F6;
+  --accent-strong: #2563EB;
+  --safety: #F59E0B;      /* warnings and cautions */
+  --ok: #10B981;
+  --danger: #EF4444;
+  --radius: 10px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+}
+[data-theme="light"] {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1F7;
+  --line: #D7DEE9;
+  --text: #131B2A;
+  --muted: #5B6B82;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.btn { display: inline-block; background: var(--accent-strong); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.btn:hover { background: var(--accent); text-decoration: none; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+input, select, textarea { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 9px 12px; font-size: 15px; font-family: var(--font); width: 100%; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+h1, h2, h3 { line-height: 1.25; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; }
+.tag.live { background: rgba(16,185,129,.15); color: var(--ok); }
+.tag.build { background: rgba(245,158,11,.15); color: var(--safety); }
+.tag.plan { background: rgba(59,130,246,.15); color: var(--accent); }
+.result { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.result .steps { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+.warn { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); border-radius: var(--radius); padding: 12px 16px; color: var(--safety); font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: background .15s ease; } }

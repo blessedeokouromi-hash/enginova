@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrical Calculator — ENGINOVA</title>
+<meta name="description" content="Ohm's law, single and three-phase power, voltage drop, cable selection, breaker sizing and power factor correction.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Electrical</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Electrical engineering · live module</div>
+  <h1>Electrical calculations</h1>
+  <p style="color:var(--muted);max-width:640px">Every result shows its formula, steps and assumptions. Select a calculation:</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="ohm">Ohm's law</button>
+      <button data-p="p3">Three-phase power</button>
+      <button data-p="vd">Voltage drop &amp; cable</button>
+      <button data-p="brk">Breaker size</button>
+      <button data-p="pfc">Power factor</button>
+    </div>
+
+    <div class="panel on" id="p-ohm">
+      <div class="two">
+        <div class="field"><label>Voltage (V) — leave blank to solve</label><input id="ohm-v" type="number" step="any"></div>
+        <div class="field"><label>Current (A) — leave blank to solve</label><input id="ohm-i" type="number" step="any"></div>
+        <div class="field"><label>Resistance (Ω) — leave blank to solve</label><input id="ohm-r" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="ohm">Calculate</button>
+    </div>
+
+    <div class="panel" id="p-p3">
+      <div class="two">
+        <div class="field"><label>Line-to-line voltage (V)</label><input id="p3-v" type="number" value="400" step="any"></div>
+        <div class="field"><label>Current (A)</label><input id="p3-i" type="number" step="any"></div>
+        <div class="field"><label>Power factor (0.01–1)</label><input id="p3-pf" type="number" value="0.8" step="any"></div>
+      </div>
+      <button class="btn" data-run="p3">Calculate</button>
+    </div>
+
+    <div class="panel" id="p-vd">
+      <div class="two">
+        <div class="field"><label>Load current (A)</label><input id="vd-i" type="number" step="any"></div>
+        <div class="field"><label>One-way route length (m)</label><input id="vd-l" type="number" step="any"></div>
+        <div class="field"><label>System voltage (V)</label><input id="vd-vs" type="number" value="230" step="any"></div>
+        <div class="field"><label>Material</label><select id="vd-m"><option value="copper">Copper</option><option value="aluminium">Aluminium</option></select></div>
+        <div class="field"><label>System</label><select id="vd-p"><option value="single">Single-phase</option><option value="three">Three-phase</option></select></div>
+        <div class="field"><label>Max drop (%), for cable selection</label><input id="vd-max" type="number" value="3" step="any"></div>
+        <div class="field"><label>Cross-section (mm²), for a known cable</label><input id="vd-csa" type="number" step="any" placeholder="leave blank to select a cable"></div>
+      </div>
+      <button class="btn" data-run="vd">Calculate</button>
+    </div>
+
+    <div class="panel" id="p-brk">
+      <div class="field"><label>Continuous load current (A)</label><input id="brk-i" type="number" step="any"></div>
+      <button class="btn" data-run="brk">Calculate</button>
+    </div>
+
+    <div class="panel" id="p-pfc">
+      <div class="two">
+        <div class="field"><label>Real power (kW)</label><input id="pfc-p" type="number" step="any"></div>
+        <div class="field"><label>Current power factor</label><input id="pfc-1" type="number" value="0.8" step="any"></div>
+        <div class="field"><label>Target power factor</label><input id="pfc-2" type="number" value="0.95" step="any"></div>
+      </div>
+      <button class="btn" data-run="pfc">Calculate</button>
+    </div>
+
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">Results are engineering estimates for planning. Cable ampacity, protection coordination and real installations must follow the standard applicable in your country and be reviewed by a qualified professional.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/assets/js/engine.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
+    });
+  });
+  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
+  function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
+  var run={
+    ohm:function(){ try{ show(ENGINOVA.electrical.ohmsLaw({voltage:num('ohm-v'),current:num('ohm-i'),resistance:num('ohm-r')})); }catch(e){ fail(e);} },
+    p3:function(){ try{ show(ENGINOVA.electrical.powerACThreePhase({voltageLineLine:num('p3-v'),current:num('p3-i'),powerFactor:num('p3-pf')})); }catch(e){ fail(e);} },
+    vd:function(){ try{ var i={current:num('vd-i'),routeLength:num('vd-l'),systemVoltage:num('vd-vs'),material:$('vd-m').value,phase:$('vd-p').value}; var out; if($('vd-csa').value.trim()!==''){ i.crossSection=num('vd-csa'); out=ENGINOVA.electrical.voltageDrop(i); } else { i.maxDropPercent=num('vd-max'); out=ENGINOVA.electrical.cableSizeForDrop(i); } show(out); }catch(e){ fail(e);} },
+    brk:function(){ try{ show(ENGINOVA.electrical.breakerSizing({loadCurrent:num('brk-i')})); }catch(e){ fail(e);} },
+    pfc:function(){ try{ show(ENGINOVA.electrical.powerFactorCorrection({realPowerKW:num('pfc-p'),currentPowerFactor:num('pfc-1'),targetPowerFactor:num('pfc-2')})); }catch(e){ fail(e);} },
+  };
+  document.querySelectorAll('[data-run]').forEach(function(b){ b.addEventListener('click',run[b.dataset.run]); });
+})();
+</script>
+</body>
+</html>

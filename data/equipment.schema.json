@@ -1,0 +1,23 @@
+{
+  "$comment": "ENGINOVA equipment record schema. Verification is mandatory: records without verified:true are shown to users as UNVERIFIED. Never invent specs or prices.",
+  "type": "object",
+  "required": ["category", "manufacturer", "model", "specs", "verification"],
+  "properties": {
+    "category": { "enum": ["solar_panel", "inverter", "battery", "charge_controller", "breaker", "fuse", "surge_protection", "cable", "transformer", "motor", "accessory", "mechanical", "construction_material", "electronic_component"] },
+    "manufacturer": { "type": "string" },
+    "model": { "type": "string" },
+    "specs": { "type": "object", "$comment": "Exact datasheet values only, e.g. ratedW, voc, vmp, isc, nominalVoltage, capacityAh, efficiency" },
+    "price": { "type": ["number", "null"] },
+    "currency": { "type": ["string", "null"] },
+    "country_availability": { "type": "array", "items": { "type": "string" } },
+    "verification": {
+      "type": "object",
+      "required": ["status", "source", "checked_on"],
+      "properties": {
+        "status": { "enum": ["verified", "unverified", "stale"] },
+        "source": { "type": "string", "$comment": "URL of the datasheet or vendor page the specs came from" },
+        "checked_on": { "type": "string", "format": "date" }
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar System Calculator — ENGINOVA</title>
+<meta name="description" content="Off-grid solar sizing: load assessment, inverter, battery bank, PV strings, charge controller and array sizing.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 760px; margin: 0 auto; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+  .app-row { display: grid; grid-template-columns: 2fr 60px 70px 70px 40px; gap: 8px; margin-bottom: 8px; align-items: end; }
+  @media (max-width: 620px) { .app-row { grid-template-columns: 1fr 60px 70px 70px 40px; } }
+  .app-row label { font-size: 11px; }
+  .rm { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Solar</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/electrical.html">Electrical</a><a href="/solar.html">Solar</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/electrical.html">Electrical Engineering</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Solar &amp; renewable energy · live module</div>
+  <h1>Off-grid solar sizing</h1>
+  <p style="color:var(--muted);max-width:640px">Enter your appliances, then the design inputs. The engine sizes the inverter, battery bank, array, controller and PV strings — and shows every assumption.</p>
+
+  <div class="tool card" style="margin-top:20px">
+    <h3 style="margin-bottom:12px">1 · Appliances</h3>
+    <div id="apps">
+      <div class="app-row">
+        <div><label>Name</label><input class="a-name" placeholder="e.g. Fridge"></div>
+        <div><label>Qty</label><input class="a-qty" type="number" value="1" min="1"></div>
+        <div><label>Watts</label><input class="a-w" type="number"></div>
+        <div><label>Hours/day</label><input class="a-h" type="number"></div>
+        <button class="rm" title="Remove">✕</button>
+      </div>
+    </div>
+    <button class="btn ghost" id="add" style="margin:6px 0 18px">+ Add appliance</button>
+
+    <h3 style="margin-bottom:12px">2 · Design inputs</h3>
+    <div class="two">
+      <div class="field"><label>Peak sun hours at the site (from local irradiance data)</label><input id="s-sun" type="number" step="any" placeholder="e.g. 5"></div>
+      <div class="field"><label>System voltage (V)</label><select id="s-v"><option>12</option><option selected>24</option><option>48</option></select></div>
+      <div class="field"><label>Battery type (sets depth of discharge)</label><select id="s-dod"><option value="0.5">Lead-acid (50% DoD)</option><option value="0.8" selected>Lithium (80% DoD)</option></select></div>
+      <div class="field"><label>Days of autonomy (no sun)</label><input id="s-days" type="number" value="1" min="0.1" step="any"></div>
+      <div class="field"><label>Coldest site temperature (°C)</label><input id="s-temp" type="number" value="10" step="any"></div>
+      <div class="field"><label>Panel: Voc (V)</label><input id="s-voc" type="number" step="any" placeholder="e.g. 41.5"></div>
+      <div class="field"><label>Panel: Vmp (V)</label><input id="s-vmp" type="number" step="any" placeholder="e.g. 34.2"></div>
+      <div class="field"><label>Panel: Isc (A)</label><input id="s-isc" type="number" step="any" placeholder="e.g. 11"></div>
+      <div class="field"><label>Inverter MPPT range: min (V)</label><input id="s-mpmin" type="number" step="any" placeholder="e.g. 120"></div>
+      <div class="field"><label>Inverter MPPT range: max (V)</label><input id="s-mpmax" type="number" step="any" placeholder="e.g. 450"></div>
+    </div>
+    <button class="btn" id="go">Size the system</button>
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">Sizing outputs are planning estimates. Equipment ratings must be confirmed against manufacturer datasheets, and the installation must be reviewed by a qualified professional under the standard applicable in your country.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/assets/js/engine.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function row(){ var d=document.createElement('div'); d.className='app-row'; d.innerHTML=document.querySelector('.app-row').outerHTML; d.querySelector('.rm').addEventListener('click',function(){ d.remove(); }); $('apps').appendChild(d); }
+  $('add').addEventListener('click',row);
+  document.querySelector('.app-row .rm').addEventListener('click',function(){ this.closest('.app-row').remove(); });
+  function num(sel){ var el=document.querySelector(sel); var v=el.value.trim(); return v===''?null:Number(v); }
+  $('go').addEventListener('click',function(){
+    var out=$('out'); out.innerHTML='';
+    function block(title,r,extraNote){ var d=document.createElement('div'); d.className='result'; d.style.marginBottom='14px'; d.innerHTML='<h3 style="font-size:15px;margin-bottom:6px">'+title+'</h3><div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div>'+(extraNote?'<div style="margin-top:8px;color:var(--safety);font-size:13px">'+extraNote+'</div>':''); out.appendChild(d); }
+    try{
+      var appliances=[];
+      document.querySelectorAll('#apps .app-row').forEach(function(r){
+        var name=r.querySelector('.a-name').value.trim(); if(!name) return;
+        appliances.push({name:name,qty:Number(r.querySelector('.a-qty').value)||1,watts:Number(r.querySelector('.a-w').value),hoursPerDay:Number(r.querySelector('.a-h').value),surgeWatts:Number(r.querySelector('.a-surge')?r.querySelector('.a-surge').value:0)||0,daytime:false});
+      });
+      var la=ENGINOVA.solar.loadAssessment({appliances:appliances});
+      block('Load assessment',la);
+      var inv=ENGINOVA.solar.inverterSizing({peakLoadW:la.peakW,surgeW:la.surgeW||0});
+      block('Inverter',inv);
+      var V=Number($('s-v').value);
+      var dod=Number($('s-dod').value);
+      var night=la.nightWh>0?la.nightWh:la.dailyWh;
+      var bat=ENGINOVA.solar.batteryCapacity({dailyWh:night,systemVoltage:V,depthOfDischarge:dod,autonomyDays:Number($('s-days').value)||1});
+      block('Battery bank (stores night energy'+(la.nightWh>0?'':' — no night appliances entered, so full daily energy')+')',bat);
+      var sun=num('#s-sun'); if(sun===null) throw new Error('Peak sun hours is required to size the array');
+      var arr=ENGINOVA.solar.solarArraySizing({dailyWh:la.dailyWh,peakSunHours:sun});
+      block('Solar array',arr);
+      var voc=num('#s-voc'), vmp=num('#s-vmp'), isc=num('#s-isc'), mmin=num('#s-mpmin'), mmax=num('#s-mpmax');
+      if(voc!==null&&vmp!==null&&mmin!==null&&mmax!==null){
+        var ps=ENGINOVA.solar.pvString({panelVoc:voc,panelVmp:vmp,mpptMinVoltage:mmin,mpptMaxVoltage:mmax,minTemperatureC:Number($('s-temp').value)||10});
+        block('PV string (panels in series)',ps,ps.valid?'':'This panel and inverter combination does not work: choose different equipment.');
+        var n=Math.max(1,Math.ceil(arr.value/(voc? vmp:1)*0)); // placeholder not used
+      } else {
+        out.insertAdjacentHTML('beforeend','<div class="warn">Panel and MPPT inputs were left blank, so PV string sizing was skipped.</div>');
+      }
+      if(isc!==null){
+        var strings=voc!==null&&vmp!==null&&mmin!==null&&mmax!==null?Math.max(1,Math.ceil(arr.value/((voc!==null?vmp:1)* (ps&&ps.valid? Math.round((ps.nMin+ps.nMax)/2) :1)))):1;
+        var cc=ENGINOVA.solar.chargeControllerSizing({panelIsc:isc,parallelStrings:strings});
+        block('Charge controller (assuming '+strings+' parallel string(s))',cc,'String count is an estimate from the array size; confirm against your final panel layout.');
+      } else {
+        out.insertAdjacentHTML('beforeend','<div class="warn">Panel Isc was left blank, so charge controller sizing was skipped.</div>');
+      }
+    }catch(e){
+      out.className='warn'; out.textContent='Cannot size the system: '+e.message;
+    }
+  });
+})();
+</script>
+</body>
+</html>
