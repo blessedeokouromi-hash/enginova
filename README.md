@@ -26,8 +26,12 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 | `quote.html` | Quotation generator: items, costs, margin/discount/tax, printable document |
 | `report.html` | Printable engineering report per saved calculation with validation statement |
 | `diagrams.html` | Diagram workspace: solar single-line, electrical, DB and electronics SVGs from user specs; zoom, save, SVG/PNG export |
+| `account.html` | Sign in, sign up, password reset, profile and roles (Supabase) |
+| `api/config.js` | Serverless endpoint handing the browser only the public URL + anon key |
+| `assets/js/auth.js` | Authentication client; friendly errors; no service-role key ever |
+| `assets/js/sync.js` | Syncs the on-device workspace to the signed-in account’s own rows |
 | `engine/` | Node calculation library — the source of truth for all formulas, loaded directly by the pages |
-| `engine/tests/` | 120 automated tests across 10 files (run: `npm test`) |
+| `engine/tests/` | 129 automated tests across 12 files (calculators, compatibility, quotation, diagrams, authentication) |
 | `assets/css/` | Design tokens + components (light and dark) |
 | `sql/schema.sql` | Supabase schema with row-level security (Stage 3) |
 | `data/equipment.schema.json` | Equipment record schema with mandatory verification fields |
@@ -37,7 +41,7 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 
 ```bash
 npm install   # no dependencies required; installs nothing
-npm test      # runs the 120 engine tests with Node's built-in runner
+npm test      # runs the 129 engine tests with Node's built-in runner
 ```
 
 Open any page directly in a browser — there is no build step.
@@ -46,6 +50,16 @@ Open any page directly in a browser — there is no build step.
 
 The site is static and deploys to Vercel free tier: import the repository, framework
 preset "Other", no environment variables required in Stage 1.
+
+## Accounts (Supabase authentication)
+
+- `sql/002-auth.sql` (run after `sql/schema.sql` in the Supabase SQL editor) adds: account roles on profiles
+  (customer, professional, company, supplier, student), a trigger creating a profile at signup, quotation fields the
+  workspace stores, a `project_diagrams` table, and row level security on it.
+- Environment variables on Vercel: `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The anon key is the public, publishable
+  key; access control is enforced by RLS, not by hiding the key. The service-role key is never used by the site.
+- Until those are set, `/api/config` reports `configured: false`, the account page says accounts are not connected
+  yet, and every feature keeps working with data on the device only.
 
 ## Engineering integrity rules
 

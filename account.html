@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account — ENGINOVA — ENGINOVA</title>
+<meta name="description" content="Sign in or create your ENGINOVA account. Your projects, calculations, equipment records, quotations and diagrams stay yours, protected by database row-level security.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 14px; margin-bottom: 6px; color: var(--muted); }
+  input, select { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .msg { margin-top: 10px; font-size: 14px; }
+  .msg.bad { color: #fca5a5; } .msg.good { color: var(--accent, #4ade80); }
+  .warn { border: 1px solid var(--line); border-left: 3px solid #f59e0b; border-radius: 8px; padding: 12px 14px; font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  ol { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Account</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/account.html">Account</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<main>
+  <div class="wrap tool">
+    <h1>Account</h1>
+    <div id="not-configured" class="warn" style="display:none">
+      Accounts are not connected yet. The site keeps working — everything you save lives on this device.
+      To switch accounts on, the ENGINOVA Supabase project needs its keys set as server environment variables;
+      until then nothing here pretends to be signed in.
+    </div>
+    <div id="auth-body" style="display:none">
+      <div class="tabs">
+        <button id="t-in" class="on">Sign in</button>
+        <button id="t-up">Create account</button>
+        <button id="t-forgot">Forgot password</button>
+        <button id="t-profile" style="display:none">Profile</button>
+      </div>
+      <section id="p-in" class="panel on">
+        <div class="field"><label for="in-email">Email</label><input id="in-email" type="email" autocomplete="email"></div>
+        <div class="field"><label for="in-pass">Password</label><input id="in-pass" type="password" autocomplete="current-password"></div>
+        <button class="btn" id="in-btn">Sign in</button>
+        <div id="in-msg" class="msg"></div>
+      </section>
+      <section id="p-up" class="panel">
+        <div class="field"><label for="up-name">Display name</label><input id="up-name" placeholder="How your work is signed"></div>
+        <div class="two">
+          <div class="field"><label for="up-email">Email</label><input id="up-email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="up-pass">Password</label><input id="up-pass" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="field"><label for="up-role">Account type</label><select id="up-role"></select></div>
+        <div id="up-role-note" style="font-size:13px;color:var(--muted);margin:-6px 0 14px"></div>
+        <button class="btn" id="up-btn">Create account</button>
+        <div id="up-msg" class="msg"></div>
+      </section>
+      <section id="p-forgot" class="panel">
+        <p style="color:var(--muted);font-size:14px">We email a reset link. Nothing is sent until the connection is live.</p>
+        <div class="field"><label for="fg-email">Email</label><input id="fg-email" type="email"></div>
+        <button class="btn" id="fg-btn">Send reset link</button>
+        <div id="fg-msg" class="msg"></div>
+      </section>
+      <section id="p-reset" class="panel">
+        <p style="color:var(--muted);font-size:14px">You opened a reset link. Choose a new password.</p>
+        <div class="field"><label for="rs-pass">New password</label><input id="rs-pass" type="password" autocomplete="new-password"></div>
+        <button class="btn" id="rs-btn">Set new password</button>
+        <div id="rs-msg" class="msg"></div>
+      </section>
+      <section id="p-profile" class="panel">
+        <p id="pf-verified" style="font-size:14px;color:var(--muted)"></p>
+        <div class="field"><label for="pf-name">Display name</label><input id="pf-name"></div>
+        <div class="two">
+          <div class="field"><label for="pf-role">Account type</label><select id="pf-role"></select></div>
+          <div class="field"><label for="pf-country">Country</label><input id="pf-country" placeholder="e.g. Nigeria"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="pf-standard">Preferred standard</label><select id="pf-standard"><option>IEC</option><option>NEC</option><option>BS</option><option value="">None yet</option></select></div>
+          <div class="field"><label for="pf-units">Units</label><select id="pf-units"><option value="metric">Metric</option><option value="imperial">Imperial</option></select></div>
+        </div>
+        <button class="btn" id="pf-btn">Save profile</button>
+        <button class="btn ghost" id="pf-sync" style="margin-left:8px">Sync workspace now</button>
+        <button class="btn ghost" id="pf-pass" style="margin-left:8px">Change password</button>
+        <button class="btn ghost" id="pf-out" style="margin-left:8px">Sign out</button>
+        <div id="pf-msg" class="msg"></div>
+        <p style="font-size:13px;color:var(--muted);margin-top:16px">
+          Your projects, saved calculations, equipment records, quotations and diagrams are protected by database
+          row-level security: every account can read and write only its own rows. A role is a description of how you use
+          ENGINOVA — it is never a claim of professional certification.
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div>
+  <div>Estimates only · not certified engineering</div>
+</div></footer>
+<script src="/engine/roles.js"></script>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/workspace.js"></script>
+<script src="/assets/js/sync.js"></script>
+<script>
+'use strict';
+(function () {
+  var A = ENGINOVA.auth, R = ENGINOVA.roles;
+  function tab(id, panel) {
+    ['t-in','t-up','t-forgot','t-reset','t-profile'].forEach(function (t) { var b = document.getElementById(t); if (b) b.classList.remove('on'); });
+    ['p-in','p-up','p-forgot','p-reset','p-profile'].forEach(function (p) { document.getElementById(p).classList.remove('on'); });
+    document.getElementById(id).classList.add('on'); document.getElementById(panel).classList.add('on');
+  }
+  function fillRoles(sel) {
+    sel.innerHTML = R.ROLES.map(function (r) { return '<option value="' + r + '">' + R.roleLabel(r) + '</option>'; }).join('');
+  }
+  fillRoles(document.getElementById('up-role')); fillRoles(document.getElementById('pf-role'));
+  document.getElementById('up-role').addEventListener('change', function (e) { document.getElementById('up-role-note').textContent = R.roleNote(e.target.value); });
+  function msg(id, text, good) { var el = document.getElementById(id); el.textContent = text || ''; el.className = 'msg ' + (good ? 'good' : 'bad'); }
+  function fail(id, e) { msg(id, A.friendlyError(e && e.message ? e.message : String(e)), false); }
+
+  function showSignedIn() {
+    ['t-in','t-up','t-forgot'].forEach(function (t) { document.getElementById(t).style.display = 'none'; });
+    document.getElementById('t-profile').style.display = ''; tab('t-profile', 'p-profile');
+    var u = A.state.user, p = A.state.profile || {};
+    document.getElementById('pf-name').value = p.display_name || '';
+    document.getElementById('pf-role').value = R.validateRole(p.role).ok ? p.role : 'customer';
+    document.getElementById('pf-country').value = p.country || '';
+    document.getElementById('pf-standard').value = p.preferred_standard || '';
+    document.getElementById('pf-units').value = p.units || 'metric';
+    document.getElementById('pf-verified').textContent =
+      'Signed in as ' + u.email + (u.email_confirmed_at ? ' · email verified' : ' · email not verified yet — check your inbox');
+    var ws = ENGINOVA.workspace._data();
+    document.getElementById('pf-msg').textContent = '';
+    document.getElementById('pf-msg').className = 'msg';
+    document.getElementById('pf-verified').textContent += ' · ' + (ws.projects.length) + ' projects, ' + (ws.equipment.length) + ' equipment records, ' + (ws.quotes.length) + ' quotations on this device';
+  }
+  function showSignedOut() {
+    ['t-in','t-up','t-forgot'].forEach(function (t) { document.getElementById(t).style.display = ''; });
+    document.getElementById('t-profile').style.display = 'none';
+    var hash = window.location.hash || '';
+    if (hash.indexOf('access_token') !== -1 || hash.indexOf('error=') !== -1) { tab('t-reset', 'p-reset'); }
+    else tab('t-in', 'p-in');
+  }
+  function refresh() {
+    if (A.signedIn()) showSignedIn(); else showSignedOut();
+  }
+  A.onChange(refresh);
+  A.init(function () {
+    if (!A.state.configured) { document.getElementById('not-configured').style.display = ''; return; }
+    document.getElementById('auth-body').style.display = ''; refresh();
+  });
+  document.getElementById('t-in').addEventListener('click', function () { tab('t-in', 'p-in'); });
+  document.getElementById('t-up').addEventListener('click', function () { tab('t-up', 'p-up'); });
+  document.getElementById('t-forgot').addEventListener('click', function () { tab('t-forgot', 'p-forgot'); });
+  document.getElementById('t-profile').addEventListener('click', function () { tab('t-profile', 'p-profile'); });
+  document.getElementById('in-btn').addEventListener('click', function () {
+    msg('in-msg', 'Signing in…', true);
+    A.signIn(document.getElementById('in-email').value, document.getElementById('in-pass').value)
+      .then(function () { msg('in-msg', 'Signed in.', true); })
+      .catch(function (e) { fail('in-msg', e); });
+  });
+  document.getElementById('up-btn').addEventListener('click', function () {
+    var email = document.getElementById('up-email').value, pw = document.getElementById('up-pass').value;
+    var role = R.validateRole(document.getElementById('up-role').value);
+    if (!A.validEmail(email)) { msg('up-msg', 'Enter a valid email address.', false); return; }
+    var pi = A.passwordIssue(pw); if (pi) { msg('up-msg', pi, false); return; }
+    if (!role.ok) { msg('up-msg', role.error, false); return; }
+    msg('up-msg', 'Creating account…', true);
+    A.signUp(email, pw, document.getElementById('up-name').value, role.role)
+      .then(function (r) {
+        if (r.verifyEmail) msg('up-msg', 'Account created. Open the verification email we just sent you, then sign in.', true);
+        else msg('up-msg', 'Account created and signed in.', true);
+      })
+      .catch(function (e) { fail('up-msg', e); });
+  });
+  document.getElementById('fg-btn').addEventListener('click', function () {
+    var email = document.getElementById('fg-email').value;
+    if (!A.validEmail(email)) { msg('fg-msg', 'Enter a valid email address.', false); return; }
+    A.requestPasswordReset(email).then(function () { msg('fg-msg', 'Reset link sent. Check your inbox.', true); }).catch(function (e) { fail('fg-msg', e); });
+  });
+  document.getElementById('rs-btn').addEventListener('click', function () {
+    var pw = document.getElementById('rs-pass').value, pi = A.passwordIssue(pw);
+    if (pi) { msg('rs-msg', pi, false); return; }
+    A.updatePassword(pw).then(function () { msg('rs-msg', 'Password updated. You are signed in.', true); }).catch(function (e) { fail('rs-msg', e); });
+  });
+  document.getElementById('pf-btn').addEventListener('click', function () {
+    var role = R.validateRole(document.getElementById('pf-role').value);
+    if (!role.ok) { fail('pf-msg', role.error); return; }
+    A.saveProfile({
+      display_name: document.getElementById('pf-name').value.trim(),
+      role: role.role,
+      country: document.getElementById('pf-country').value.trim(),
+      preferred_standard: document.getElementById('pf-standard').value || null,
+      units: document.getElementById('pf-units').value
+    }).then(function () { msg('pf-msg', 'Profile saved.', true); }).catch(function (e) { fail('pf-msg', e); });
+  });
+  document.getElementById('pf-sync').addEventListener('click', function () {
+    if (!ENGINOVA.sync.enabled()) { msg('pf-msg', 'Sync starts once you are signed in.', false); return; }
+    msg('pf-msg', 'Syncing…', true);
+    ENGINOVA.sync.pull().then(function () { return ENGINOVA.sync.pushAll(); })
+      .then(function () { msg('pf-msg', ENGINOVA.sync.lastError ? ('Synced with warnings: ' + ENGINOVA.sync.lastError) : 'Workspace synced.', !ENGINOVA.sync.lastError); })
+      .catch(function (e) { fail('pf-msg', e); });
+  });
+  document.getElementById('pf-pass').addEventListener('click', function () {
+    var pw = window.prompt('New password (at least 8 characters):');
+    if (pw == null) return;
+    var pi = A.passwordIssue(pw); if (pi) { msg('pf-msg', pi, false); return; }
+    A.updatePassword(pw).then(function () { msg('pf-msg', 'Password changed.', true); }).catch(function (e) { fail('pf-msg', e); });
+  });
+  document.getElementById('pf-out').addEventListener('click', function () {
+    A.signOut().then(function () { msg('pf-msg', '', true); refresh(); });
+  });
+})();
+</script>
+</body>
+</html>

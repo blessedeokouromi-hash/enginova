@@ -16,7 +16,9 @@
     } catch (e) {}
     return { projects: [], equipment: [], quotes: [] };
   }
-  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    if (typeof window !== 'undefined' && window.ENGINOVA && window.ENGINOVA.sync) { try { window.ENGINOVA.sync.queue(); } catch (e) {} }
+  }
   function uid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
   var WS = {
@@ -104,7 +106,13 @@
       } else { d = incoming; }
       save(d); return true;
     },
-    wipe: function () { save({ projects: [], equipment: [], quotes: [] }); }
+    wipe: function () { save({ projects: [], equipment: [], quotes: [] }); },
+    /* sync plumbing (used by assets/js/sync.js when an account is signed in) */
+    _data: data,
+    _mark: function (item) { save(data()); return item; },
+    _addRemoteProject: function (p) { var d = data(); d.projects.unshift(p); save(d); return p; },
+    _addRemoteEquipment: function (e) { var d = data(); d.equipment.unshift(e); save(d); return e; },
+    _addRemoteQuote: function (q) { var d = data(); d.quotes.unshift(q); save(d); return q; }
   };
 
   /* ---------------- save-to-project bar on calculator pages ------------- */
