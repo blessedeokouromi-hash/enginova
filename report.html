@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculation Report — ENGINOVA — ENGINOVA</title>
+<meta name="description" content="A printable engineering report for any saved calculation: inputs, result, formula, steps, assumptions and an honest validation statement.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Reports</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<style>
+  @media print {
+    header.top, footer, .menu-btn, .no-print, .wsbar { display: none !important; }
+    body, body * { color: #000 !important; background: #fff !important; border-color: #999 !important; box-shadow: none !important; }
+    main.wrap { max-width: 800px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999 !important; padding: 6px 8px; text-align: left; }
+  }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); }
+  .qdoc { border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 16px; }
+  .qdoc h2 { margin: 0 0 4px; }
+  .qdoc table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 14px; }
+  .qdoc th, .qdoc td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; }
+  .qdoc td.num, .qdoc th.num { text-align: right; }
+  .qdoc .tot { font-weight: 700; border-top: 2px solid var(--line); }
+</style>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Reports &middot; live module</div>
+  <h1>Calculation report</h1>
+  <p style="color:var(--muted);max-width:640px">Pick any calculation you saved to a project and print a report with its inputs, result, formula, steps and assumptions — plus an honest statement of what the numbers are and are not.</p>
+  <div id="content" style="margin-top:20px"></div>
+  <div class="toolbar no-print"><button class="btn" id="printbtn" style="display:none" onclick="window.print()">Print / Save as PDF</button></div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/assets/js/workspace.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var content=$('content');
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function fmt(d){ try{ return new Date(d).toLocaleString(); }catch(e){ return d; } }
+  var hash=location.hash.replace('#','');
+  var m=hash.match(/p=([^&]+)&c=(.+)/);
+  if(m){
+    var p=ENGINOVA_WS.project(m[1]); var c=p?ENGINOVA_WS.findCalc(m[1],m[2]):null;
+    if(!c){ content.innerHTML='<div class="warn">That calculation is not in the workspace on this device. Save it again from the calculator page, or check you are on the same browser profile.</div>'; return; }
+    var inputs=Object.keys(c.inputs||{}).map(function(k){ return '<tr><td>'+esc(k)+'</td><td>'+esc(c.inputs[k])+'</td></tr>'; }).join('');
+    var steps=(c.result.steps||[]).map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('');
+    var assum=(c.result.assumptions||[]).map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('');
+    content.innerHTML=
+      '<div class="qdoc"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h2>'+esc(c.page)+' — '+esc(c.panel)+'</h2><span style="flex:1"></span><span style="color:var(--muted);font-size:13px">'+esc(p.name)+'</span></div>'+
+      '<div style="color:var(--muted);font-size:14px">Calculated '+fmt(c.savedAt)+'</div>'+
+      '<h3 style="margin:18px 0 6px;font-size:15px">Inputs</h3><table>'+inputs+'</table>'+
+      '<h3 style="margin:18px 0 6px;font-size:15px">Result</h3><div style="font-size:22px;font-weight:700">'+esc(String(c.result.value))+' <span style="font-size:14px;font-weight:400;color:var(--muted)">'+esc(String(c.result.unit||''))+'</span></div>'+
+      '<h3 style="margin:18px 0 6px;font-size:15px">Method</h3><div style="font-size:14px"><strong>'+esc(c.result.formula||'')+'</strong></div><ul style="font-size:14px;line-height:1.7">'+steps+'</ul>'+
+      (assum?'<h3 style="margin:18px 0 6px;font-size:15px">Assumptions and limitations</h3><ul style="font-size:14px;line-height:1.7">'+assum+'</ul>':'')+
+      '<h3 style="margin:18px 0 6px;font-size:15px">Validation status</h3><p style="font-size:14px;color:var(--muted)">This result was produced by ENGINOVA\'s deterministic calculation engine, whose formulas are covered by automated reference tests. It is an engineering estimate for planning. It is not a certified design, does not confirm compliance with any standard, and any real installation, structure or purchase decision must be reviewed by a qualified professional.</p>'+
+      '<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span>ENGINOVA</span><span style="color:var(--muted)">Global Engineering Intelligence</span><span style="flex:1"></span><span style="color:var(--muted);font-size:13px">'+new Date().toDateString()+'</span></div></div>';
+    $('printbtn').style.display='';
+  } else {
+    var all=ENGINOVA_WS.allCalcs();
+    if(!all.length){ content.innerHTML='<div class="warn">Nothing saved yet. Run a calculation on any calculator page and use “Save calculation”, then come back here.</div>'; return; }
+    var byProject={};
+    all.forEach(function(x){ (byProject[x.project.name]=byProject[x.project.name]||[]).push(x); });
+    var html='';
+    Object.keys(byProject).forEach(function(name){
+      html+='<div class="card" style="margin-bottom:14px"><strong>'+esc(name)+'</strong>';
+      byProject[name].forEach(function(x){
+        html+='<div style="border-top:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span>'+esc(x.calc.page)+' · '+esc(x.calc.panel)+'</span><span style="color:var(--muted)">'+esc(String(x.calc.result.value)+' '+x.calc.result.unit)+'</span><span style="flex:1"></span><a class="btn ghost" style="padding:6px 12px" href="/report.html#p='+x.project.id+'&c='+x.calc.id+'">Open report</a></div>';
+      });
+      html+='</div>';
+    });
+    content.innerHTML=html;
+  }
+})();
+</script>
+</body>
+</html>

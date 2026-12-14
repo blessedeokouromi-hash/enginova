@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment Library — ENGINOVA — ENGINOVA</title>
+<meta name="description" content="Your equipment records from datasheet values, plus deterministic compatibility checks between panels, inverters, batteries and controllers.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Equipment</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<style>
+  @media print {
+    header.top, footer, .menu-btn, .no-print { display: none !important; }
+    body, body * { color: #000 !important; background: #fff !important; border-color: #999 !important; box-shadow: none !important; }
+    main.wrap { max-width: 800px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999 !important; padding: 6px 8px; text-align: left; }
+  }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.pass { color: #16a34a; border-color: #16a34a; }
+  .badge.fail { color: #dc2626; border-color: #dc2626; }
+</style>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Equipment library &middot; live module</div>
+  <h1>Equipment &amp; compatibility</h1>
+  <p style="color:var(--muted);max-width:640px">Add equipment with values taken from real datasheets. ENGINOVA never supplies specifications, so every record starts marked unverified until you enter the datasheet numbers. The compatibility check compares two records' actual figures — never product names.</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="lib">My equipment</button>
+      <button data-p="chk">Compatibility check</button>
+    </div>
+    <div class="panel on" id="p-lib">
+      <div class="two">
+        <div class="field"><label>Type</label><select id="eq-type">
+          <option value="panel">Solar panel</option>
+          <option value="inverter">Inverter</option>
+          <option value="battery">Battery</option>
+          <option value="controller">Charge controller</option>
+        </select></div>
+        <div class="field"><label>Name</label><input id="eq-name" type="text" placeholder="e.g. My 450 W panel"></div>
+        <div class="field"><label>Brand (optional)</label><input id="eq-brand" type="text"></div>
+      </div>
+      <div id="eq-specs"></div>
+      <button class="btn" id="eq-add">Add to library</button>
+      <div id="eq-list" style="margin-top:16px"></div>
+    </div>
+    <div class="panel" id="p-chk">
+      <div class="two">
+        <div class="field"><label>Panel record</label><select id="ck-panel"></select></div>
+        <div class="field"><label>Inverter / controller record</label><select id="ck-inv"></select></div>
+        <div class="field"><label>Battery record</label><select id="ck-bat"></select></div>
+        <div class="field"><label>Panels per string</label><input id="ck-n" type="number" step="any"></div>
+        <div class="field"><label>Parallel strings</label><input id="ck-s" type="number" step="any" value="1"></div>
+        <div class="field"><label>Array size (Wp, optional)</label><input id="ck-wp" type="number" step="any"></div>
+      </div>
+      <button class="btn" id="ck-run">Run compatibility check</button>
+      <div id="ck-out" style="margin-top:18px"></div>
+    </div>
+  </div>
+  <div class="warn" style="margin-top:20px">Every check compares the two specifications you entered. A record marked unverified means the values came from you without a datasheet check yet. Compatibility on paper never replaces installation and verification by a competent person.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/compatibility.js"></script>
+<script src="/assets/js/workspace.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var SPECS={
+    panel:[['watts','Rated power Wp'],['voc','Voc (V)'],['vmp','Vmp (V)'],['isc','Isc (A)'],['vocTempCoefficientPercent','Voc temperature coefficient (%/°C, e.g. -0.3)']],
+    inverter:[['continuousW','Continuous output (W)'],['dcVoltage','DC input voltage (V)'],['mpptMinVoltage','MPPT minimum voltage (V)'],['mpptMaxVoltage','MPPT maximum voltage (V)'],['maxInputCurrent','Max PV input current (A)'],['maxPvWatts','Max PV input (W)'],['chargerCurrentA','Inverter charger current (A)']],
+    battery:[['nominalVoltage','Nominal voltage (V)'],['capacityAh','Capacity (Ah)'],['maxChargeA','Max charge current (A)'],['maxDischargeA','Max discharge current (A)']],
+    controller:[['mpptMinVoltage','MPPT minimum voltage (V)'],['mpptMaxVoltage','MPPT maximum voltage (V)'],['maxInputCurrent','Max PV input current (A)'],['maxPvWatts','Max PV input (W)']]
+  };
+  function specFields(type){
+    var host=$('eq-specs'); host.innerHTML='';
+    SPECS[type].forEach(function(pair){
+      var d=document.createElement('div'); d.className='field';
+      d.innerHTML='<label>'+pair[1]+' — leave blank if not on your datasheet</label><input id="sp-'+pair[0]+'" type="number" step="any">';
+      host.appendChild(d);
+    });
+  }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function renderList(){
+    var el=$('eq-list'); var eqs=ENGINOVA_WS.equipment(); el.innerHTML='';
+    if(!eqs.length){ el.innerHTML='<p style="color:var(--muted);font-size:14px">Nothing in the library yet.</p>'; }
+    eqs.forEach(function(e){
+      var d=document.createElement('div'); d.style.cssText='border-top:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center';
+      var specs=Object.keys(e.specs).map(function(k){ return k+'='+e.specs[k]; }).join(', ');
+      d.innerHTML='<strong>'+esc(e.name)+'</strong><span class="badge">'+esc(e.type)+'</span><span class="badge">unverified spec</span>'+
+        '<span style="color:var(--muted)">'+esc(specs||'no specs yet')+'</span><span style="flex:1"></span>'+
+        '<button class="btn ghost" data-del="'+e.id+'" style="color:#dc2626;padding:6px 12px">Delete</button>';
+      el.appendChild(d);
+    });
+  }
+  function fillSelects(){
+    ['ck-panel','ck-inv','ck-bat'].forEach(function(id){
+      var sel=$(id); var want={'ck-panel':'panel','ck-inv':'inverter','ck-bat':'battery'}[id];
+      var cur=sel.value; sel.innerHTML='<option value="">— none —</option>';
+      ENGINOVA_WS.equipment().forEach(function(e){ if(e.type===want){ var o=document.createElement('option'); o.value=e.id; o.textContent=e.name; sel.appendChild(o); } });
+      sel.value=cur;
+    });
+  }
+  $('eq-type').addEventListener('change',function(){ specFields(this.value); });
+  $('eq-add').addEventListener('click',function(){
+    var type=$('eq-type').value; var specs={};
+    SPECS[type].forEach(function(pair){ var v=$('sp-'+pair[0]).value.trim(); if(v!=='') specs[pair[0]]=Number(v); });
+    if(!$('eq-name').value.trim()){ alert('Give the equipment a name.'); return; }
+    ENGINOVA_WS.addEquipment({type:type,name:$('eq-name').value.trim(),brand:$('eq-brand').value.trim(),specs:specs});
+    $('eq-name').value=''; $('eq-brand').value=''; SPECS[type].forEach(function(pair){ $('sp-'+pair[0]).value=''; });
+    renderList(); fillSelects();
+  });
+  $('eq-list').addEventListener('click',function(e){ if(e.target.dataset.del){ ENGINOVA_WS.deleteEquipment(e.target.dataset.del); renderList(); fillSelects(); } });
+  $('ck-run').addEventListener('click',function(){
+    var out=$('ck-out'); out.className=''; 
+    var p=ENGINOVA_WS.project; // not used
+    var panel=ENGINOVA_WS.equipment().filter(function(e){return e.id===$('ck-panel').value;})[0];
+    var inv=ENGINOVA_WS.equipment().filter(function(e){return e.id===$('ck-inv').value;})[0];
+    var bat=ENGINOVA_WS.equipment().filter(function(e){return e.id===$('ck-bat').value;})[0];
+    var input=Object.assign({}, panel&&panel.specs, inv&&inv.specs, bat&&bat.specs);
+    input.panelsPerString=$('ck-n').value; input.parallelStrings=$('ck-s').value; input.arrayWp=$('ck-wp').value;
+    var missing=[];
+    if(!panel) missing.push('a panel record');
+    if(!inv) missing.push('an inverter or controller record');
+    if(!bat) missing.push('a battery record');
+    if(missing.length){ out.className='warn'; out.textContent='Select '+missing.join(', ')+' (add them under My equipment first).'; return; }
+    try{
+      var r=ENGINOVA.compatibility.systemCheck(input);
+      var html='<p><strong>'+esc(r.value)+' '+esc(r.unit)+'</strong> — '+r.fail+' failed, '+r.unknown+' need datasheet values.</p>';
+      r.checks.forEach(function(c){
+        html+='<div style="border-top:1px solid var(--line);padding:8px 0;font-size:14px"><span class="badge '+c.status+'">'+c.status.toUpperCase()+'</span> <strong>'+esc(c.name)+'</strong><div style="color:var(--muted);margin-top:4px">'+esc(c.detail)+'</div></div>';
+      });
+      html+='<div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>';
+      out.innerHTML=html;
+    }catch(e){ out.className='warn'; out.textContent='Cannot check: '+e.message; }
+  });
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on');
+    });
+  });
+  specFields('panel'); renderList(); fillSelects();
+})();
+</script>
+</body>
+</html>

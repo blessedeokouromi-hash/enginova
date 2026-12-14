@@ -23,12 +23,12 @@ Staged build order from the master brief. Stage status: [x] done · [~] started 
 - [x] Architecture fix: /engine files are now directly browser-loadable (UMD footers); the hand-maintained mirror assets/js/engine.js was removed, so pages run the exact tested source
 
 ## Stage 3 — Platform
-- [ ] Authentication (Supabase) + project ownership
-- [ ] Project management: create, save calculations, duplicate, history
-- [ ] Equipment library with compatibility checking (solar first)
+- [~] Project management (DONE 2026-12-14: projects.html — create/duplicate/delete/rename, saved calculations from all 7 calculator pages via the save bar in assets/js/workspace.js, JSON export/import; stored in browser localStorage, shape matches sql/schema.sql so Supabase sync can drop in later)
+- [~] Equipment library with compatibility checking (DONE 2026-12-14: equipment.html + engine/compatibility.js — PV string window, input current, array power, battery voltage/charge/discharge checks; every spec comes from the user, missing specs report "unknown", records start unverified; engine tested in engine/tests/compatibility.test.js)
+- [~] Quotation generator (DONE 2026-12-14: quote.html + engine/quotation.js — line items, labour/transport/other, margin, discount, tax, printable document, saved drafts with status draft/sent/approved/rejected; PDF via browser print; tested in engine/tests/quotation.test.js)
+- [~] Professional report generator (DONE 2026-12-14: report.html — printable per-calculation report with inputs, result, formula, steps, assumptions and an explicit validation statement; reachable from every saved calculation)
+- [ ] Authentication (Supabase) + project ownership — needs a Supabase project and keys; schema is already in sql/schema.sql
 - [ ] SVG diagram generator (solar single-line diagram first)
-- [ ] Quotation generator + PDF export
-- [ ] Professional report generator with validation status and limitations stated
 - [ ] Engineering AI assistant (modular, optional, never overrides validation)
 - [ ] Country/standard selector wired through every module
 - [ ] Rate limiting, monitoring hooks, backup strategy

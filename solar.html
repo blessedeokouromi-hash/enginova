@@ -80,6 +80,7 @@
 <script src="/engine/validate.js"></script>
 <script src="/engine/electrical.js"></script>
 <script src="/engine/solar.js"></script>
+<script src="/assets/js/workspace.js"></script>
 <script src="/assets/js/site.js"></script>
 <script>
 (function(){
@@ -90,6 +91,14 @@
   function num(sel){ var el=document.querySelector(sel); var v=el.value.trim(); return v===''?null:Number(v); }
   $('go').addEventListener('click',function(){
     var out=$('out'); out.innerHTML='';
+    window.__solarParts = window.__solarParts && window.__solarRun===performance.now() ? window.__solarParts : [];
+    window.__solarRun = performance.now();
+    window.__solarParts.push({title:title, value:r.value, unit:r.unit, formula:r.formula, steps:r.steps, note:extraNote||''});
+    var parts=window.__solarParts;
+    window.__enginovaLast={ value:'complete solar design ('+parts.length+' sections)', unit:'',
+      formula:'load assessment \u2192 inverter \u2192 battery bank \u2192 array \u2192 PV string \u2192 charge controller',
+      steps:parts.map(function(p){ return p.title+': '+p.value+' '+p.unit; }),
+      assumptions:['See each section on the page for its own assumptions.','Confirm the final panel layout, then re-run the design.'] };
     function block(title,r,extraNote){ var d=document.createElement('div'); d.className='result'; d.style.marginBottom='14px'; d.innerHTML='<h3 style="font-size:15px;margin-bottom:6px">'+title+'</h3><div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div>'+(extraNote?'<div style="margin-top:8px;color:var(--safety);font-size:13px">'+extraNote+'</div>':''); out.appendChild(d); }
     try{
       var appliances=[];

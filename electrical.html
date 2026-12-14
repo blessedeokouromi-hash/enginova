@@ -106,6 +106,7 @@
 <script src="/engine/units.js"></script>
 <script src="/engine/validate.js"></script>
 <script src="/engine/electrical.js"></script>
+<script src="/assets/js/workspace.js"></script>
 <script src="/assets/js/site.js"></script>
 <script>
 (function(){
@@ -117,7 +118,7 @@
       b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
     });
   });
-  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function show(r){ window.__enginovaLast=r; var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
   function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
   function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
   var run={

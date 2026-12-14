@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — ENGINOVA — ENGINOVA</title>
+<meta name="description" content="Create projects, save calculations into them, keep history, and export or import your workspace.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Workspace</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<style>
+  @media print {
+    header.top, footer, .menu-btn, .no-print { display: none !important; }
+    body, body * { color: #000 !important; background: #fff !important; border-color: #999 !important; box-shadow: none !important; }
+    main.wrap { max-width: 800px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999 !important; padding: 6px 8px; text-align: left; }
+  }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.pass { color: #16a34a; border-color: #16a34a; }
+  .badge.fail { color: #dc2626; border-color: #dc2626; }
+</style>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Workspace &middot; stored on this device</div>
+  <h1>Projects</h1>
+  <p style="color:var(--muted);max-width:640px">Group your calculations by job. Every calculator page has a “Save calculation” button once a result is showing. Data lives in this browser only — export it as a file to keep a copy or move devices.</p>
+  <div class="card" style="max-width:720px;margin-top:20px">
+    <div class="toolbar">
+      <input id="newname" placeholder="New project name" style="flex:1;min-width:180px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <button class="btn" id="create">Create project</button>
+      <button class="btn ghost" id="export">Export all (JSON)</button>
+      <button class="btn ghost" id="importbtn">Import file</button>
+      <input type="file" id="importfile" accept="application/json" style="display:none">
+    </div>
+    <div id="list" style="margin-top:8px"></div>
+  </div>
+  <div class="warn" style="margin-top:20px">This workspace is stored in your browser (localStorage). Clearing site data deletes it — keep an exported copy. Accounts with a shared database arrive with the next stage.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/assets/js/workspace.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var open={};
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function fmt(d){ try{ return new Date(d).toLocaleString(); }catch(e){ return d; } }
+  function render(){
+    var ps=ENGINOVA_WS.projects(); var el=$('list'); el.innerHTML='';
+    if(!ps.length){ el.innerHTML='<p style="color:var(--muted)">No projects yet. Create one above, then save calculations to it from any calculator page.</p>'; return; }
+    ps.forEach(function(p){
+      var card=document.createElement('div'); card.className='card'; card.style.margin='12px 0';
+      var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:16px">'+esc(p.name)+'</strong>'+
+        '<span class="badge">'+p.calcs.length+' calculation'+(p.calcs.length===1?'':'s')+'</span>'+
+        '<span style="color:var(--muted);font-size:13px">created '+fmt(p.createdAt)+'</span>'+
+        '<span style="flex:1"></span>'+
+        '<button class="btn ghost" data-open="'+p.id+'">'+(open[p.id]?'Close':'Open')+'</button>'+
+        '<button class="btn ghost" data-dup="'+p.id+'">Duplicate</button>'+
+        '<button class="btn ghost" data-del="'+p.id+'" style="color:#dc2626">Delete</button></div>';
+      card.innerHTML=h;
+      if(open[p.id]){
+        var ul=document.createElement('div'); ul.style.marginTop='10px';
+        if(!p.calcs.length){ ul.innerHTML='<p style="color:var(--muted);font-size:14px">No saved calculations in this project yet.</p>'; }
+        p.calcs.forEach(function(c){
+          var row=document.createElement('div'); row.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0;font-size:14px';
+          row.innerHTML='<span><strong>'+esc(c.page)+'</strong> · '+esc(c.panel)+'</span>'+
+            '<span style="color:var(--muted)">'+esc(String(c.result.value)+' '+c.result.unit)+'</span>'+
+            '<span style="color:var(--muted);font-size:13px">'+fmt(c.savedAt)+'</span>'+
+            '<span style="flex:1"></span>'+
+            '<a class="btn ghost" href="/report.html#p='+p.id+'&c='+c.id+'" style="padding:6px 12px">Report</a>'+
+            '<button class="btn ghost" data-delcalc="'+c.id+'" data-pid="'+p.id+'" style="color:#dc2626;padding:6px 12px">Remove</button>';
+          ul.appendChild(row);
+        });
+        card.appendChild(ul);
+      }
+      el.appendChild(card);
+    });
+  }
+  $('create').addEventListener('click',function(){ ENGINOVA_WS.createProject($('newname').value); $('newname').value=''; render(); });
+  $('newname').addEventListener('keydown',function(e){ if(e.key==='Enter') $('create').click(); });
+  $('export').addEventListener('click',function(){
+    var blob=new Blob([ENGINOVA_WS.exportAll()],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='enginova-workspace.json'; a.click();
+  });
+  $('importbtn').addEventListener('click',function(){ $('importfile').click(); });
+  $('importfile').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ try{ ENGINOVA_WS.importAll(r.result,true); render(); }catch(e){ alert('Import failed: '+e.message); } };
+    r.readAsText(f);
+  });
+  $('list').addEventListener('click',function(e){
+    var t=e.target;
+    if(t.dataset.open!==undefined){ open[t.dataset.open]=!open[t.dataset.open]; render(); }
+    else if(t.dataset.dup!==undefined){ ENGINOVA_WS.duplicateProject(t.dataset.dup); render(); }
+    else if(t.dataset.del!==undefined){ if(confirm('Delete this project and its saved calculations?')){ ENGINOVA_WS.deleteProject(t.dataset.del); render(); } }
+    else if(t.dataset.delcalc!==undefined){ ENGINOVA_WS.removeCalc(t.dataset.pid,t.dataset.delcalc); render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

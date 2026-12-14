@@ -22,7 +22,7 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 | `civil.html` | Civil/structural: areas, concrete quantities and mixes, blocks, rebar, cost estimate |
 | `electronics.html` | Electronics: resistor/capacitor networks, divider, reactance, LED resistor, colour code |
 | `engine/` | Node calculation library — the source of truth for all formulas, loaded directly by the pages |
-| `engine/tests/` | 91 automated tests across 7 files (run: `npm test`) |
+| `engine/tests/` | 108 automated tests across 9 files (run: `npm test`) |
 | `assets/css/` | Design tokens + components (light and dark) |
 | `sql/schema.sql` | Supabase schema with row-level security (Stage 3) |
 | `data/equipment.schema.json` | Equipment record schema with mandatory verification fields |
@@ -32,7 +32,7 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 
 ```bash
 npm install   # no dependencies required; installs nothing
-npm test      # runs the 91 engine tests with Node's built-in runner
+npm test      # runs the 108 engine tests with Node's built-in runner
 ```
 
 Open any page directly in a browser — there is no build step.

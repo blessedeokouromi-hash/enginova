@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotation Generator — ENGINOVA — ENGINOVA</title>
+<meta name="description" content="Build professional quotations from your own prices: line items, labour, transport, margin, discount and tax, with a printable document.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Quotations</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<style>
+  @media print {
+    header.top, footer, .menu-btn, .no-print, .wsbar { display: none !important; }
+    body, body * { color: #000 !important; background: #fff !important; border-color: #999 !important; box-shadow: none !important; }
+    main.wrap { max-width: 800px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999 !important; padding: 6px 8px; text-align: left; }
+  }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); }
+  .qdoc { border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 16px; }
+  .qdoc h2 { margin: 0 0 4px; }
+  .qdoc table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 14px; }
+  .qdoc th, .qdoc td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; }
+  .qdoc td.num, .qdoc th.num { text-align: right; }
+  .qdoc .tot { font-weight: 700; border-top: 2px solid var(--line); }
+</style>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Quotations &middot; live module</div>
+  <h1>Quotation generator</h1>
+  <p style="color:var(--muted);max-width:640px">Every price comes from you; ENGINOVA never invents market prices. Build the quote, check the arithmetic line by line, then print or save it as PDF from your browser.</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="two">
+      <div class="field"><label>Quotation title</label><input id="q-title" type="text" placeholder="e.g. 5 kW hybrid solar installation"></div>
+      <div class="field"><label>Client name</label><input id="q-client" type="text" placeholder="e.g. Adaeze O."></div>
+      <div class="field" style="grid-column:1/-1"><label>Line items — one per line: description, quantity, unit cost</label><textarea id="q-items" placeholder="450 W panel, 6, 45000&#10;5 kW hybrid inverter, 1, 350000"></textarea></div>
+      <div class="field"><label>Labour cost</label><input id="q-labour" type="number" step="any"></div>
+      <div class="field"><label>Transport cost</label><input id="q-transport" type="number" step="any"></div>
+      <div class="field"><label>Other costs</label><input id="q-other" type="number" step="any"></div>
+      <div class="field"><label>Your margin (%) — internal, added as a line you can see</label><input id="q-margin" type="number" step="any" value="0"></div>
+      <div class="field"><label>Discount (%)</label><input id="q-discount" type="number" step="any" value="0"></div>
+      <div class="field"><label>Tax (%)</label><input id="q-tax" type="number" step="any" value="0"></div>
+      <div class="field"><label>Currency label</label><input id="q-currency" type="text" value="NGN"></div>
+      <div class="field"><label>Valid for (days)</label><input id="q-valid" type="number" step="any" value="14"></div>
+    </div>
+    <button class="btn" id="q-calc">Build quotation</button>
+    <div id="out" style="margin-top:18px"></div>
+    <div id="doc"></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="toolbar"><strong>Saved quotations</strong><span style="flex:1"></span><span style="color:var(--muted);font-size:13px">status: draft → sent → approved / rejected</span></div>
+    <div id="q-list"></div>
+  </div>
+  <div class="warn" style="margin-top:20px">This is a working quotation draft, not a certified design. Manufacturer warranties stay separate from installer warranties; check your tax rate before invoicing.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/quotation.js"></script>
+<script src="/assets/js/workspace.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var LAST=null;
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function money(x){ return (Math.round(x*100)/100).toLocaleString(); }
+  function collect(){ return {
+    title:$('q-title').value.trim(), client:$('q-client').value.trim(),
+    items:$('q-items').value.split('\n').map(function(l){ var p=l.split(',').map(function(s){return s.trim();}); return p[0]?{description:p[0],qty:Number(p[1]),unitCost:Number(p[2])}:null; }).filter(Boolean),
+    labourCost:$('q-labour').value, transportCost:$('q-transport').value, otherCost:$('q-other').value,
+    marginPercent:$('q-margin').value, discountPercent:$('q-discount').value, taxPercent:$('q-tax').value,
+    currency:$('q-currency').value.trim()||'NGN', validDays:Number($('q-valid').value||14)
+  };}
+  function docHtml(q, r, number){
+    var cur=q.currency;
+    var validTo=new Date(Date.now()+q.validDays*86400000).toISOString().slice(0,10);
+    var rows=r.lines.map(function(l){ return '<tr><td>'+esc(l.description)+'</td><td class="num">'+l.qty+'</td><td class="num">'+money(l.unitCost)+'</td><td class="num">'+money(l.total)+'</td></tr>'; }).join('');
+    var extra='';
+    function line(label,val,cls){ return '<tr'+(cls||'')+'><td colspan="3">'+label+'</td><td class="num">'+money(val)+'</td></tr>'; }
+    if(r.labourCost) extra+=line('Labour',r.labourCost);
+    if(r.transportCost) extra+=line('Transport',r.transportCost);
+    if(r.otherCost) extra+=line('Other costs',r.otherCost);
+    if(r.marginAmount) extra+=line('Overheads &amp; margin ('+r.marginPercent+'%)',r.marginAmount);
+    var dis=r.discountAmount?'<tr><td colspan="3">Discount ('+r.discountPercent+'%)</td><td class="num">−'+money(r.discountAmount)+'</td></tr>':'';
+    var tax=r.taxAmount?'<tr><td colspan="3">Tax ('+r.taxPercent+'%)</td><td class="num">'+money(r.taxAmount)+'</td></tr>':'';
+    return '<div class="qdoc" id="qdoc">'+
+      '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h2>'+esc(q.title||'Quotation')+'</h2><span style="flex:1"></span><span style="color:var(--muted);font-size:13px">'+esc(number||'')+'</span></div>'+
+      '<div style="color:var(--muted);font-size:14px">Prepared for <strong>'+esc(q.client||'the client')+'</strong> · '+new Date().toDateString()+' · valid until '+validTo+'</div>'+
+      '<table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit ('+esc(cur)+')</th><th class="num">Total ('+esc(cur)+')</th></tr></thead><tbody>'+
+      rows+extra+'<tr class="tot"><td colspan="3">Subtotal before adjustments</td><td class="num">'+money(r.costBase+r.marginAmount)+'</td></tr>'+dis+tax+
+      '<tr class="tot"><td colspan="3"><strong>Total ('+esc(cur)+')</strong></td><td class="num"><strong>'+money(r.value)+'</strong></td></tr></tbody></table>'+
+      '<div style="margin-top:14px;font-size:13px;color:var(--muted)"><strong>Notes.</strong> Prices are valid until '+validTo+'. This quotation is a planning estimate prepared with the ENGINOVA calculation tools; it is not a certified engineering design and installation must follow the standards applicable in your country. Manufacturer warranties are separate from installer warranties. Excludes anything not listed above.</div>'+
+      '</div>';
+  }
+  function showQuote(q, r, number){
+    $('doc').innerHTML=docHtml(q,r,number)+
+      '<div class="toolbar no-print"><button class="btn" onclick="window.print()">Print / Save as PDF</button>'+
+      '<button class="btn ghost" id="q-save">Save quotation</button></div>';
+    $('q-save').addEventListener('click',function(){
+      var saved=ENGINOVA_WS.addQuote({title:q.title,client:q.client,data:{input:q,result:{value:r.value,subtotal:r.subtotal,costBase:r.costBase,marginAmount:r.marginAmount,discountAmount:r.discountAmount,taxAmount:r.taxAmount,lines:r.lines}}});
+      renderList();
+      $('q-save').textContent='Saved as '+saved.number+' ✓';
+    });
+  }
+  $('q-calc').addEventListener('click',function(){
+    var q=collect(); var out=$('out'); $('doc').innerHTML='';
+    try{
+      var r=ENGINOVA.quotation.buildQuote(q);
+      LAST={q:q,r:r};
+      var steps='<div class="result"><div class="big">'+money(r.value)+' <small>'+esc(q.currency)+'</small></div><div class="steps">'+r.steps.join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div></div>';
+      out.innerHTML=steps;
+      showQuote(q,r,null);
+    }catch(e){ out.className='warn'; out.textContent='Cannot build: '+e.message; $('doc').innerHTML=''; }
+  });
+  function renderList(){
+    var el=$('q-list'); var qs=ENGINOVA_WS.quotes(); el.innerHTML='';
+    if(!qs.length){ el.innerHTML='<p style="color:var(--muted);font-size:14px">No saved quotations yet.</p>'; return; }
+    qs.forEach(function(x){
+      var d=document.createElement('div'); d.style.cssText='border-top:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center';
+      d.innerHTML='<strong>'+esc(x.number)+'</strong><span>'+esc(x.title)+'</span>'+(x.client?'<span style="color:var(--muted)">'+esc(x.client)+'</span>':'')+
+        '<span style="color:var(--muted)">'+esc(String(x.data&&x.data.result?x.data.result.value:''))+'</span>'+
+        '<select data-st="'+x.id+'" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px">'+
+        ['draft','sent','approved','rejected'].map(function(s){ return '<option'+(x.status===s?' selected':'')+'>'+s+'</option>'; }).join('')+'</select>'+
+        '<button class="btn ghost" data-open="'+x.id+'" style="padding:6px 12px">Open</button>'+
+        '<button class="btn ghost" data-del="'+x.id+'" style="color:#dc2626;padding:6px 12px">Delete</button>';
+      el.appendChild(d);
+    });
+  }
+  $('q-list').addEventListener('change',function(e){ if(e.target.dataset.st){ ENGINOVA_WS.setQuoteStatus(e.target.dataset.st,e.target.value); } });
+  $('q-list').addEventListener('click',function(e){
+    var t=e.target;
+    if(t.dataset.open){
+      var x=ENGINOVA_WS.quotes().filter(function(z){return z.id===t.dataset.open;})[0];
+      if(x&&x.data&&x.data.result){ showQuote(x.data.input, Object.assign({},x.data.result,{assumptions:ENGINOVA.quotation.buildQuote(x.data.input).assumptions}), x.number); window.scrollTo(0,0); }
+    } else if(t.dataset.del){ ENGINOVA_WS.deleteQuote(t.dataset.del); renderList(); }
+  });
+  renderList();
+})();
+</script>
+</body>
+</html>
