@@ -5,8 +5,8 @@
    catalogue values, not a rule of any jurisdiction. */
 'use strict';
 
-const validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
-const num = validateMod.num, requireFields = validateMod.requireFields;
+var validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
+var num = validateMod.num, requireFields = validateMod.requireFields;
 
 function result(value, unit, formula, steps, assumptions, extra) {
   return Object.assign({ value, unit, formula, steps: steps || [], assumptions: assumptions || [] }, extra || {});

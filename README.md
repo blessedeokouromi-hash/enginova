@@ -31,7 +31,7 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 | `assets/js/auth.js` | Authentication client; friendly errors; no service-role key ever |
 | `assets/js/sync.js` | Syncs the on-device workspace to the signed-in account’s own rows |
 | `engine/` | Node calculation library — the source of truth for all formulas, loaded directly by the pages |
-| `engine/tests/` | 129 automated tests across 12 files (calculators, compatibility, quotation, diagrams, authentication) |
+| `engine/tests/` | 131 automated tests across 13 files (calculators, compatibility, quotation, diagrams, authentication) |
 | `assets/css/` | Design tokens + components (light and dark) |
 | `sql/schema.sql` | Supabase schema with row-level security (Stage 3) |
 | `data/equipment.schema.json` | Equipment record schema with mandatory verification fields |
@@ -41,7 +41,7 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 
 ```bash
 npm install   # no dependencies required; installs nothing
-npm test      # runs the 129 engine tests with Node's built-in runner
+npm test      # runs the 131 engine tests with Node's built-in runner
 ```
 
 Open any page directly in a browser — there is no build step.

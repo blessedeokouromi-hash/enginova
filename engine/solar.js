@@ -2,8 +2,8 @@
    Deterministic, validated, every result carries formula, steps and assumptions. */
 'use strict';
 
-const validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
-const num = validateMod.num, requireFields = validateMod.requireFields;
+var validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
+var num = validateMod.num, requireFields = validateMod.requireFields;
 
 // Standard charge controller ratings (A)
 const STANDARD_CONTROLLER_RATINGS = [10, 15, 20, 30, 40, 50, 60, 80, 100, 125, 150, 200];

@@ -5,10 +5,10 @@
    wiring standards (IEC 60364, BS 7671, NEC) differ and always take precedence. */
 'use strict';
 
-const validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
+var validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
 const electricalMod = typeof require === 'function' ? require('./electrical') : window.ENGINOVA.electrical;
-const num = validateMod.num, requireFields = validateMod.requireFields;
-const breakerSizing = electricalMod.breakerSizing;
+var num = validateMod.num, requireFields = validateMod.requireFields;
+var breakerSizing = electricalMod.breakerSizing;
 
 function result(value, unit, formula, steps, assumptions, extra) {
   return Object.assign({ value, unit, formula, steps: steps || [], assumptions: assumptions || [] }, extra || {});

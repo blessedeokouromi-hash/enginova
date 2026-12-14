@@ -3,8 +3,8 @@
    formula, steps and assumptions so the UI can show the work. */
 'use strict';
 
-const validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
-const num = validateMod.num, requireFields = validateMod.requireFields;
+var validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
+var num = validateMod.num, requireFields = validateMod.requireFields;
 
 const COPPER_RESISTIVITY_20C = 1.724e-8;  // ohm·m
 const ALUMINIUM_RESISTIVITY_20C = 2.82e-8; // ohm·m
