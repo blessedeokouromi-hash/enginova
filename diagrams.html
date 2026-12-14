@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram Workspace — ENGINOVA — ENGINOVA</title>
+<meta name="description" content="Generate engineering diagrams from your own specifications and saved work: solar single-line, electrical circuits, distribution boards and basic electronics. View, zoom, save and export.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Diagrams</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<style>
+  .dg-view { border:1px solid var(--line); border-radius:12px; background:#fff; overflow:auto; max-height:70vh; cursor:grab; }
+  .dg-view.drag { cursor:grabbing; }
+  .dg-inner { transform-origin: top left; }
+  .dg-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .dg-bar input, .dg-bar select { background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .badge { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12px; border:1px solid var(--line); color:var(--muted); }
+  .badge.edu { color:#b45309; border-color:#b45309; }
+  .badge.prelim { color:#7c3aed; border-color:#7c3aed; }
+  .dg-missing { color:#b45309; font-size:13px; margin-top:6px; }
+</style>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Diagram workspace &middot; live module</div>
+  <h1>Diagram generator</h1>
+  <p style="color:var(--muted);max-width:660px">Diagrams are generated from the specifications you supply — your equipment records and the inputs of your saved calculations. A rating you have not provided is drawn and labelled “not specified”, never invented. Every diagram carries its classification and the same disclaimer: nothing here is installation-ready until a qualified professional has verified it.</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="solar">Solar single-line</button>
+      <button data-p="elec">Electrical circuit</button>
+      <button data-p="db">Distribution board</button>
+      <button data-p="elec2">Electronics</button>
+      <button data-p="saved">Saved diagrams</button>
+    </div>
+
+    <div class="panel on" id="p-solar">
+      <div class="two">
+        <div class="field"><label>Panel record (optional)</label><select id="so-panel"></select></div>
+        <div class="field"><label>Controller record (optional)</label><select id="so-ctrl"></select></div>
+        <div class="field"><label>Inverter record (optional)</label><select id="so-inv"></select></div>
+        <div class="field"><label>Battery record (optional)</label><select id="so-bat"></select></div>
+        <div class="field"><label>Panels per string</label><input id="so-per" type="number" step="any"></div>
+        <div class="field"><label>Parallel strings</label><input id="so-str" type="number" step="any" value="1"></div>
+        <div class="field"><label>DC protection rating (A, if you have chosen it)</label><input id="so-dc" type="number" step="any"></div>
+        <div class="field"><label>Battery breaker rating (A, if chosen)</label><input id="so-bb" type="number" step="any"></div>
+        <div class="field"><label>AC breaker rating (A, if chosen)</label><input id="so-ac" type="number" step="any"></div>
+        <div class="field"><label>Array size (Wp, if known)</label><input id="so-wp" type="number" step="any"></div>
+        <div class="field"><label>Grid connected?</label><select id="so-grid"><option value="no">No</option><option value="yes">Yes — show grid supply</option></select></div>
+        <div class="field"><label>Classification</label><select id="so-class"><option value="educational">Educational (teaching aid, not a design)</option><option value="preliminary">Preliminary design (from my specs, needs professional review)</option></select></div>
+      </div>
+      <button class="btn" id="so-run">Generate diagram</button>
+    </div>
+
+    <div class="panel" id="p-elec">
+      <div class="two">
+        <div class="field"><label>Supply voltage (V, as verified)</label><input id="ec-v" type="number" step="any"></div>
+        <div class="field"><label>Supply type</label><select id="ec-t"><option value="AC">AC</option><option value="DC">DC</option></select></div>
+        <div class="field"><label>Breaker rating (A, if chosen)</label><input id="ec-brk" type="number" step="any"></div>
+        <div class="field"><label>Cable size (mm², if selected)</label><input id="ec-cab" type="number" step="any"></div>
+        <div class="field"><label>Cable length (m, if known)</label><input id="ec-len" type="number" step="any"></div>
+        <div class="field"><label>Load (W, as calculated)</label><input id="ec-w" type="number" step="any"></div>
+        <div class="field"><label>Load name</label><input id="ec-name" type="text" placeholder="e.g. Water pump"></div>
+        <div class="field"><label>Classification</label><select id="ec-class"><option value="educational">Educational</option><option value="preliminary">Preliminary design</option></select></div>
+      </div>
+      <div class="two"><div class="field" style="grid-column:1/-1"><label>Prefill from a saved electrical calculation (optional)</label><select id="ec-load"><option value="">— none —</option></select></div></div>
+      <button class="btn" id="ec-run">Generate diagram</button>
+    </div>
+
+    <div class="panel" id="p-db">
+      <div class="two">
+        <div class="field"><label>Board name</label><input id="db-name" type="text" placeholder="e.g. 2-bedroom flat DB"></div>
+        <div class="field"><label>Main switch rating (A, if chosen)</label><input id="db-main" type="number" step="any"></div>
+        <div class="field"><label>RCD present?</label><select id="db-rcd"><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="field"><label>RCD rating (A, if fitted)</label><input id="db-rcda" type="number" step="any"></div>
+        <div class="field" style="grid-column:1/-1"><label>Circuits — one per line: description, rating in A (rating optional)</label><textarea id="db-circ" placeholder="Lighting, 10&#10;Sockets, 16&#10;Water heater, 20"></textarea></div>
+        <div class="field"><label>Classification</label><select id="db-class"><option value="educational">Educational</option><option value="preliminary">Preliminary design</option></select></div>
+      </div>
+      <button class="btn" id="db-run">Generate diagram</button>
+    </div>
+
+    <div class="panel" id="p-elec2">
+      <div class="two">
+        <div class="field"><label>Supply voltage (V)</label><input id="el-v" type="number" step="any"></div>
+        <div class="field"><label>Series resistor (Ω, from your calculation)</label><input id="el-r" type="number" step="any"></div>
+        <div class="field"><label>LED forward voltage Vf (V)</label><input id="el-vf" type="number" step="any"></div>
+        <div class="field"><label>LED current If (mA)</label><input id="el-if" type="number" step="any"></div>
+        <div class="field"><label>Classification</label><select id="el-class"><option value="educational">Educational</option><option value="preliminary">Preliminary design</option></select></div>
+      </div>
+      <div class="two"><div class="field" style="grid-column:1/-1"><label>Prefill from a saved electronics calculation (optional)</label><select id="el-load"><option value="">— none —</option></select></div></div>
+      <button class="btn" id="el-run">Generate diagram</button>
+    </div>
+
+    <div class="panel" id="p-saved">
+      <div id="saved-list"></div>
+    </div>
+  </div>
+
+  <div id="viewer-wrap" style="display:none;margin-top:20px">
+    <div class="dg-bar">
+      <span id="dg-class-badge" class="badge"></span>
+      <strong id="dg-title"></strong>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="dg-zin">＋ Zoom in</button>
+      <button class="btn ghost" id="dg-zout">－ Zoom out</button>
+      <button class="btn ghost" id="dg-zreset">Reset view</button>
+    </div>
+    <div class="dg-view" id="dg-view"><div class="dg-inner" id="dg-inner"></div></div>
+    <div class="dg-bar">
+      <select id="dg-project"></select>
+      <button class="btn" id="dg-save">Save to project</button>
+      <button class="btn ghost" id="dg-svg">Download SVG</button>
+      <button class="btn ghost" id="dg-png">Download PNG</button>
+      <span id="dg-note" style="color:var(--muted);font-size:13px"></span>
+    </div>
+    <div id="dg-meta" class="dg-missing"></div>
+    <div class="warn" style="margin-top:10px" id="dg-warnline"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/diagrams.js"></script>
+<script src="/assets/js/workspace.js"></script>
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var CURRENT=null, ZOOM=1;
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function spec(type,name){ var want={'so-panel':'panel','so-ctrl':'controller','so-inv':'inverter','so-bat':'battery'}[name]; var sel=$(name); sel.innerHTML='<option value="">— none —</option>'; ENGINOVA_WS.equipment().forEach(function(e){ if(e.type===want){ var o=document.createElement('option'); o.value=e.id; o.textContent=e.name; sel.appendChild(o); } }); }
+  ['so-panel','so-ctrl','so-inv','so-bat'].forEach(function(n){ spec(null,n); });
+  function rec(id){ return ENGINOVA_WS.equipment().filter(function(e){ return e.id===id; })[0] || null; }
+  function fillProjects(){ var sel=$('dg-project'); sel.innerHTML=''; ENGINOVA_WS.projects().forEach(function(p){ var o=document.createElement('option'); o.value=p.id; o.textContent=p.name; sel.appendChild(o); }); }
+
+  function show(res, title){
+    CURRENT=res; CURRENT.title=title; ZOOM=1;
+    $('viewer-wrap').style.display='';
+    $('dg-inner').innerHTML=res.svg; $('dg-inner').style.transform='scale(1)';
+    var v=ENGINOVA.diagrams.validateDiagram(res);
+    $('dg-class-badge').className='badge '+(res.meta.classification==='educational'?'edu':'prelim');
+    $('dg-class-badge').textContent=res.meta.classification==='educational'?'EDUCATIONAL — not a design':'PRELIMINARY DESIGN';
+    $('dg-title').textContent=title;
+    $('dg-warnline').textContent=ENGINOVA.diagrams.DISCLAIMER;
+    var miss=(res.meta.missing||[]);
+    $('dg-meta').textContent=(v.valid?'Diagram validation: passed — every number on it comes from your entered specifications. ':'Diagram validation FAILED: '+v.errors.join(' | '))+
+      (miss.length?' Missing specifications shown as “not specified”: '+miss.join(', ')+'.':'');
+    fillProjects();
+  }
+  $('so-run').addEventListener('click',function(){
+    var p=rec($('so-panel').value), c=rec($('so-ctrl').value), i=rec($('so-inv').value), b=rec($('so-bat').value);
+    var s={ classification:$('so-class').value,
+      panelName:p&&p.name, panelW:p&&p.specs.watts, panelVoc:p&&p.specs.voc, panelVmp:p&&p.specs.vmp, panelIsc:p&&p.specs.isc,
+      controllerName:c&&c.name, mpptMinVoltage:c&&c.specs.mpptMinVoltage, mpptMaxVoltage:c&&c.specs.mpptMaxVoltage, maxInputCurrent:c&&c.specs.maxInputCurrent, maxPvWatts:c&&c.specs.maxPvWatts,
+      inverterName:i&&i.name, continuousW:i&&i.specs.continuousW, dcVoltage:i&&i.specs.dcVoltage, chargerCurrentA:i&&i.specs.chargerCurrentA,
+      batteryName:b&&b.name, batteryVoltage:b&&b.specs.nominalVoltage, capacityAh:b&&b.specs.capacityAh, maxChargeA:b&&b.specs.maxChargeA, maxDischargeA:b&&b.specs.maxDischargeA,
+      panelsPerString:$('so-per').value, parallelStrings:$('so-str').value,
+      dcProtectionA:$('so-dc').value, batteryBreakerA:$('so-bb').value, acBreakerA:$('so-ac').value, arrayWp:$('so-wp').value,
+      gridConnected:$('so-grid').value==='yes' };
+    try{ show(ENGINOVA.diagrams.solarSingleLine(s),'Solar system single-line diagram'); }
+    catch(e){ alert('Cannot generate: '+e.message); }
+  });
+  $('ec-run').addEventListener('click',function(){
+    try{ show(ENGINOVA.diagrams.electricalCircuit({ classification:$('ec-class').value, supplyVoltage:$('ec-v').value, supplyType:$('ec-t').value, breakerA:$('ec-brk').value, cableSize:$('ec-cab').value, cableLength:$('ec-len').value, loadW:$('ec-w').value, loadName:$('ec-name').value }),'Electrical radial circuit'); }
+    catch(e){ alert('Cannot generate: '+e.message); }
+  });
+  $('db-run').addEventListener('click',function(){
+    var circuits=$('db-circ').value.split('\n').map(function(l){ var p=l.split(',').map(function(x){return x.trim();}); return p[0]?{label:p[0],rating:p[1]!==''&&p[1]!==undefined?p[1]:undefined}:null; }).filter(Boolean);
+    try{ show(ENGINOVA.diagrams.dbLayout({ classification:$('db-class').value, dbName:$('db-name').value, mainSwitchA:$('db-main').value, rcd:$('db-rcd').value==='yes', rcdA:$('db-rcda').value, circuits:circuits }),'Distribution board layout'); }
+    catch(e){ alert('Cannot generate: '+e.message); }
+  });
+  $('el-run').addEventListener('click',function(){
+    try{ show(ENGINOVA.diagrams.electronicsSchematic({ classification:$('el-class').value, supplyVoltage:$('el-v').value, resistance:$('el-r').value, ledVf:$('el-vf').value, ledIf:$('el-if').value }),'Basic electronics schematic (series LED)'); }
+    catch(e){ alert('Cannot generate: '+e.message); }
+  });
+
+  /* zoom + pan */
+  function setZoom(z){ ZOOM=Math.min(3,Math.max(0.4,z)); $('dg-inner').style.transform='scale('+ZOOM+')'; }
+  $('dg-zin').addEventListener('click',function(){ setZoom(ZOOM*1.25); });
+  $('dg-zout').addEventListener('click',function(){ setZoom(ZOOM/1.25); });
+  $('dg-zreset').addEventListener('click',function(){ setZoom(1); $('dg-view').scrollLeft=0; $('dg-view').scrollTop=0; });
+  (function(){ var view=$('dg-view'), down=false, sx=0, sy=0, sl=0, st=0;
+    view.addEventListener('mousedown',function(e){ down=true; sx=e.clientX; sy=e.clientY; sl=view.scrollLeft; st=view.scrollTop; view.classList.add('drag'); });
+    window.addEventListener('mouseup',function(){ down=false; view.classList.remove('drag'); });
+    window.addEventListener('mousemove',function(e){ if(!down) return; view.scrollLeft=sl-(e.clientX-sx); view.scrollTop=st-(e.clientY-sy); });
+  })();
+
+  /* export */
+  function baseName(){ return (CURRENT.title||'enginova-diagram').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+  $('dg-svg').addEventListener('click',function(){
+    if(!CURRENT) return;
+    var b=new Blob([CURRENT.svg],{type:'image/svg+xml'}); var a=document.createElement('a');
+    a.href=URL.createObjectURL(b); a.download=baseName()+'.svg'; a.click();
+  });
+  $('dg-png').addEventListener('click',function(){
+    if(!CURRENT) return;
+    var b=new Blob([CURRENT.svg],{type:'image/svg+xml'}); var url=URL.createObjectURL(b); var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas'); var k=2;
+      c.width=(img.width||920)*k; c.height=(img.height||540)*k;
+      var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
+      c.toBlob(function(pb){ var a=document.createElement('a'); a.href=URL.createObjectURL(pb); a.download=baseName()+'.png'; a.click(); });
+      URL.revokeObjectURL(url);
+    };
+    img.src=url;
+  });
+
+  /* save */
+  $('dg-save').addEventListener('click',function(){
+    if(!CURRENT){ return; }
+    if(!$('dg-project').value){ $('dg-note').textContent='Create or pick a project first (Projects page).'; return; }
+    try{
+      ENGINOVA_WS.addDiagram($('dg-project').value,{ type:CURRENT.type||'diagram', title:$('dg-title').textContent, classification:CURRENT.meta.classification, svg:CURRENT.svg, meta:CURRENT.meta });
+      $('dg-note').textContent='Saved ✓';
+      renderSaved();
+    }catch(e){ $('dg-note').textContent='Could not save: '+e.message; }
+  });
+
+  /* saved diagrams tab */
+  function allDiags(){ var out=[]; ENGINOVA_WS.projects().forEach(function(p){ (p.diags||[]).forEach(function(d){ out.push({project:p,diag:d}); }); }); return out; }
+  function renderSaved(){
+    var el=$('saved-list'); var ds=allDiags(); el.innerHTML='';
+    if(!ds.length){ el.innerHTML='<p style="color:var(--muted);font-size:14px">No saved diagrams yet. Generate one above and save it to a project.</p>'; return; }
+    ds.forEach(function(x){
+      var d=document.createElement('div'); d.style.cssText='border-top:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center';
+      d.innerHTML='<strong>'+esc(x.diag.title)+'</strong><span class="badge '+(x.diag.classification==='educational'?'edu':'prelim')+'">'+esc(x.diag.classification)+'</span>'+
+        '<span style="color:var(--muted)">in '+esc(x.project.name)+'</span><span style="flex:1"></span>'+
+        '<button class="btn ghost" data-open="'+x.project.id+'|'+x.diag.id+'" style="padding:6px 12px">Open</button>'+
+        '<button class="btn ghost" data-del="'+x.project.id+'|'+x.diag.id+'" style="color:#dc2626;padding:6px 12px">Delete</button>';
+      el.appendChild(d);
+    });
+  }
+  $('saved-list').addEventListener('click',function(e){
+    var t=e.target; if(!t.dataset.open && !t.dataset.del) return;
+    var parts=(t.dataset.open||t.dataset.del).split('|');
+    if(t.dataset.open){ var d=ENGINOVA_WS.findDiagram(parts[0],parts[1]); if(d){ show({svg:d.svg,meta:d.meta},d.title); CURRENT.type=d.type; } }
+    else { ENGINOVA_WS.removeDiagram(parts[0],parts[1]); renderSaved(); }
+  });
+
+  function fillLoads(){
+    [['ec-load','Electrical'],['el-load','Electronics']].forEach(function(pair){
+      var sel=$(pair[0]); sel.innerHTML='<option value="">— none —</option>';
+      ENGINOVA_WS.allCalcs().forEach(function(x){
+        if(String(x.calc.page).indexOf(pair[1])!==-1){ var o=document.createElement('option'); o.value=x.project.id+'|'+x.calc.id; o.textContent=x.calc.page+' · '+x.calc.panel+' ('+String(x.calc.result.value)+' '+x.calc.result.unit+')'; sel.appendChild(o); }
+      });
+    });
+  }
+  fillLoads();
+  function prefill(selId, map){
+    var v=$(selId).value; if(!v) return;
+    var parts=v.split('|'); var c=ENGINOVA_WS.findCalc(parts[0],parts[1]); if(!c) return;
+    Object.keys(map).forEach(function(fieldId){
+      var keys=map[fieldId];
+      Object.keys(c.inputs||{}).forEach(function(label){
+        var low=String(label).toLowerCase();
+        if(keys.some(function(k){ return low.indexOf(k)!==-1; }) && !$(fieldId).value){
+          var val=c.inputs[label]; if(val!=='' && val!==undefined) $(fieldId).value=val;
+        }
+      });
+    });
+    fillLoads(); $(selId).value=v;
+  }
+  $('ec-load').addEventListener('change',function(){ prefill('ec-load',{ 'ec-v':['voltage'], 'ec-brk':['breaker'], 'ec-cab':['cable size','size'], 'ec-w':['power','load'] }); $('dg-note').textContent='Prefilled where labels matched — check each value before generating.'; });
+  $('el-load').addEventListener('change',function(){ prefill('el-load',{ 'el-v':['voltage','vs'], 'el-r':['resistor','resistance'], 'el-vf':['forward','vf'], 'el-if':['current','if'] }); $('dg-note').textContent='Prefilled where labels matched — check each value before generating.'; });
+
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on');
+      if(b.dataset.p==='saved') renderSaved();
+    });
+  });
+  renderSaved();
+})();
+</script>
+</body>
+</html>

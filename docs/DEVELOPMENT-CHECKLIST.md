@@ -27,8 +27,8 @@ Staged build order from the master brief. Stage status: [x] done · [~] started 
 - [~] Equipment library with compatibility checking (DONE 2026-12-14: equipment.html + engine/compatibility.js — PV string window, input current, array power, battery voltage/charge/discharge checks; every spec comes from the user, missing specs report "unknown", records start unverified; engine tested in engine/tests/compatibility.test.js)
 - [~] Quotation generator (DONE 2026-12-14: quote.html + engine/quotation.js — line items, labour/transport/other, margin, discount, tax, printable document, saved drafts with status draft/sent/approved/rejected; PDF via browser print; tested in engine/tests/quotation.test.js)
 - [~] Professional report generator (DONE 2026-12-14: report.html — printable per-calculation report with inputs, result, formula, steps, assumptions and an explicit validation statement; reachable from every saved calculation)
-- [ ] Authentication (Supabase) + project ownership — needs a Supabase project and keys; schema is already in sql/schema.sql
-- [ ] SVG diagram generator (solar single-line diagram first)
+- [ ] Authentication (Supabase) + project ownership — IMMEDIATE NEXT after diagrams; needs a Supabase project and keys; schema is already in sql/schema.sql
+- [~] SVG diagram generator (DONE 2026-12-14: engine/diagrams.js + diagrams.html workspace — solar single-line, electrical radial circuit, distribution-board layout, basic electronics schematic; every rating comes from the user's specs or equipment records, missing specs are drawn and labelled "not specified"; classification limited to educational/preliminary — the app can never mark a diagram professionally validated; validateDiagram() rejects any number not in the provided specs, missing disclaimers, NaN/undefined; zoom, pan, save to project, SVG/PNG export; tested in engine/tests/diagrams.test.js)
 - [ ] Engineering AI assistant (modular, optional, never overrides validation)
 - [ ] Country/standard selector wired through every module
 - [ ] Rate limiting, monitoring hooks, backup strategy

@@ -21,8 +21,13 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 | `mechanical.html` | Mechanical: force, torque, pressure, work/power, motion, pipe flow, heat, gases, pumps |
 | `civil.html` | Civil/structural: areas, concrete quantities and mixes, blocks, rebar, cost estimate |
 | `electronics.html` | Electronics: resistor/capacitor networks, divider, reactance, LED resistor, colour code |
+| `projects.html` | Workspace: projects, saved calculations, equipment records, quotations, JSON export/import |
+| `equipment.html` | Equipment library with datasheet-based records and compatibility checks |
+| `quote.html` | Quotation generator: items, costs, margin/discount/tax, printable document |
+| `report.html` | Printable engineering report per saved calculation with validation statement |
+| `diagrams.html` | Diagram workspace: solar single-line, electrical, DB and electronics SVGs from user specs; zoom, save, SVG/PNG export |
 | `engine/` | Node calculation library — the source of truth for all formulas, loaded directly by the pages |
-| `engine/tests/` | 108 automated tests across 9 files (run: `npm test`) |
+| `engine/tests/` | 120 automated tests across 10 files (run: `npm test`) |
 | `assets/css/` | Design tokens + components (light and dark) |
 | `sql/schema.sql` | Supabase schema with row-level security (Stage 3) |
 | `data/equipment.schema.json` | Equipment record schema with mandatory verification fields |
@@ -32,7 +37,7 @@ assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 
 ```bash
 npm install   # no dependencies required; installs nothing
-npm test      # runs the 108 engine tests with Node's built-in runner
+npm test      # runs the 120 engine tests with Node's built-in runner
 ```
 
 Open any page directly in a browser — there is no build step.

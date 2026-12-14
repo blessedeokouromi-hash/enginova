@@ -63,6 +63,22 @@
     },
     equipment: function () { return data().equipment; },
     deleteEquipment: function (id) { var d = data(); d.equipment = d.equipment.filter(function (e) { return e.id !== id; }); save(d); },
+    /* diagrams ------------------------------------------------------------ */
+    addDiagram: function (projectId, diag) {
+      var d = data(); var p = null; d.projects.forEach(function (x) { if (x.id === projectId) p = x; });
+      if (!p) throw new Error('Project not found');
+      diag.id = uid(); diag.savedAt = new Date().toISOString();
+      p.diags = p.diags || []; p.diags.unshift(diag); save(d); return diag;
+    },
+    diagramsOf: function (projectId) { var p = WS.project(projectId); return p ? (p.diags || []) : []; },
+    allDiagrams: function () { var out = []; data().projects.forEach(function (p) { (p.diags || []).forEach(function (x) { out.push({ project: p, diag: x }); }); }); return out; },
+    findDiagram: function (projectId, diagId) {
+      var p = WS.project(projectId); if (!p) return null;
+      return (p.diags || []).filter(function (x) { return x.id === diagId; })[0] || null;
+    },
+    removeDiagram: function (projectId, diagId) {
+      var d = data(); d.projects.forEach(function (p) { if (p.id === projectId) p.diags = (p.diags || []).filter(function (x) { return x.id !== diagId; }); }); save(d);
+    },
     /* quotations ---------------------------------------------------------- */
     addQuote: function (q) {
       var d = data();
