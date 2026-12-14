@@ -90,16 +90,12 @@
   document.querySelector('.app-row .rm').addEventListener('click',function(){ this.closest('.app-row').remove(); });
   function num(sel){ var el=document.querySelector(sel); var v=el.value.trim(); return v===''?null:Number(v); }
   $('go').addEventListener('click',function(){
-    var out=$('out'); out.innerHTML='';
-    window.__solarParts = window.__solarParts && window.__solarRun===performance.now() ? window.__solarParts : [];
-    window.__solarRun = performance.now();
-    window.__solarParts.push({title:title, value:r.value, unit:r.unit, formula:r.formula, steps:r.steps, note:extraNote||''});
-    var parts=window.__solarParts;
-    window.__enginovaLast={ value:'complete solar design ('+parts.length+' sections)', unit:'',
-      formula:'load assessment \u2192 inverter \u2192 battery bank \u2192 array \u2192 PV string \u2192 charge controller',
-      steps:parts.map(function(p){ return p.title+': '+p.value+' '+p.unit; }),
-      assumptions:['See each section on the page for its own assumptions.','Confirm the final panel layout, then re-run the design.'] };
-    function block(title,r,extraNote){ var d=document.createElement('div'); d.className='result'; d.style.marginBottom='14px'; d.innerHTML='<h3 style="font-size:15px;margin-bottom:6px">'+title+'</h3><div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div>'+(extraNote?'<div style="margin-top:8px;color:var(--safety);font-size:13px">'+extraNote+'</div>':''); out.appendChild(d); }
+    var out=$('out'); out.innerHTML=''; out.className='';
+    window.__solarParts=[];
+    function block(title,r,extraNote){
+      window.__solarParts.push({title:title, value:r.value, unit:r.unit, formula:r.formula, steps:r.steps, note:extraNote||''});
+      var d=document.createElement('div'); d.className='result'; d.style.marginBottom='14px'; d.innerHTML='<h3 style="font-size:15px;margin-bottom:6px">'+title+'</h3><div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div>'+(extraNote?'<div style="margin-top:8px;color:var(--safety);font-size:13px">'+extraNote+'</div>':''); out.appendChild(d);
+    }
     try{
       var appliances=[];
       document.querySelectorAll('#apps .app-row').forEach(function(r){
@@ -122,7 +118,6 @@
       if(voc!==null&&vmp!==null&&mmin!==null&&mmax!==null){
         var ps=ENGINOVA.solar.pvString({panelVoc:voc,panelVmp:vmp,mpptMinVoltage:mmin,mpptMaxVoltage:mmax,minTemperatureC:Number($('s-temp').value)||10});
         block('PV string (panels in series)',ps,ps.valid?'':'This panel and inverter combination does not work: choose different equipment.');
-        var n=Math.max(1,Math.ceil(arr.value/(voc? vmp:1)*0)); // placeholder not used
       } else {
         out.insertAdjacentHTML('beforeend','<div class="warn">Panel and MPPT inputs were left blank, so PV string sizing was skipped.</div>');
       }
@@ -136,6 +131,11 @@
     }catch(e){
       out.className='warn'; out.textContent='Cannot size the system: '+e.message;
     }
+    var parts=window.__solarParts;
+    window.__enginovaLast={ value:'complete solar design ('+parts.length+' sections)', unit:'',
+      formula:'load assessment \u2192 inverter \u2192 battery bank \u2192 array \u2192 PV string \u2192 charge controller',
+      steps:parts.map(function(p){ return p.title+': '+p.value+' '+p.unit; }),
+      assumptions:['See each section on the page for its own assumptions.','Confirm the final panel layout, then re-run the design.'] };
   });
 })();
 </script>
