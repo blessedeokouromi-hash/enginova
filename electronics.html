@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronics Calculator — ENGINOVA</title>
+<meta name="description" content="Resistor and capacitor networks, voltage dividers, reactance and impedance, LED resistors, RC time constants and the 4-band colour code.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Electronics</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Electronics &middot; live module</div>
+  <h1>electronics calculations</h1>
+  <p style="color:var(--muted);max-width:640px">Every result shows its formula, steps and assumptions. Select a calculation:</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="res">Resistor network</button>
+      <button data-p="cap">Capacitor network</button>
+      <button data-p="div">Voltage divider</button>
+      <button data-p="imp">Reactance & impedance</button>
+      <button data-p="led">LED resistor</button>
+      <button data-p="rct">RC time constant</button>
+      <button data-p="col">Resistor colour code</button>
+    </div>
+
+    <div class="panel on" id="p-res">
+      <div class="two">
+        <div class="field"><label>Resistor values (ohms, one per line)</label><textarea id="rs-v" placeholder="100
+220"></textarea></div>
+        <div class="field"><label>Mode</label><select id="rs-m"><option value="series" selected>Series (values add)</option><option value="parallel">Parallel (reciprocals add)</option></select></div>
+      </div>
+      <button class="btn" data-run="res">Calculate</button>
+    </div>
+    <div class="panel" id="p-cap">
+      <div class="two">
+        <div class="field"><label>Capacitor values (farads, one per line)</label><textarea id="ca-v" placeholder="0.000001
+0.000002"></textarea></div>
+        <div class="field"><label>Mode</label><select id="ca-m"><option value="parallel" selected>Parallel (values add)</option><option value="series">Series (reciprocals add)</option></select></div>
+      </div>
+      <button class="btn" data-run="cap">Calculate</button>
+    </div>
+    <div class="panel" id="p-div">
+      <div class="two">
+        <div class="field"><label>Input voltage (V)</label><input id="dv-v" type="number" step="any" value="12"></div>
+        <div class="field"><label>R1, upper (ohms)</label><input id="dv-r1" type="number" step="any" value="10000"></div>
+        <div class="field"><label>R2, lower (ohms)</label><input id="dv-r2" type="number" step="any" value="10000"></div>
+      </div>
+      <button class="btn" data-run="div">Calculate</button>
+    </div>
+    <div class="panel" id="p-imp">
+      <div class="two">
+        <div class="field"><label>Frequency (Hz)</label><input id="im-f" type="number" step="any" value="50"></div>
+        <div class="field"><label>Resistance (ohms, optional)</label><input id="im-r" type="number" step="any"></div>
+        <div class="field"><label>Inductance (H, optional)</label><input id="im-l" type="number" step="any"></div>
+        <div class="field"><label>Capacitance (F, optional)</label><input id="im-c" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="imp">Calculate</button>
+    </div>
+    <div class="panel" id="p-led">
+      <div class="two">
+        <div class="field"><label>Supply voltage (V)</label><input id="le-vs" type="number" step="any" value="9"></div>
+        <div class="field"><label>LED forward voltage (V)</label><input id="le-vf" type="number" step="any" value="2"></div>
+        <div class="field"><label>LED current (A)</label><input id="le-i" type="number" step="any" value="0.02"></div>
+      </div>
+      <button class="btn" data-run="led">Calculate</button>
+    </div>
+    <div class="panel" id="p-rct">
+      <div class="two">
+        <div class="field"><label>Resistance (ohms)</label><input id="rc-r" type="number" step="any" value="1000"></div>
+        <div class="field"><label>Capacitance (F)</label><input id="rc-c" type="number" step="any" value="0.001"></div>
+      </div>
+      <button class="btn" data-run="rct">Calculate</button>
+    </div>
+    <div class="panel" id="p-col">
+      <div class="two">
+        <div class="field"><label>Band 1</label><select id="cl-b1"><option value="black">Black</option><option value="brown" selected>Brown</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="blue">Blue</option><option value="violet">Violet</option><option value="grey">Grey</option><option value="white">White</option></select></div>
+        <div class="field"><label>Band 2</label><select id="cl-b2"><option value="black">Black</option><option value="brown">Brown</option><option value="red" selected>Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="blue">Blue</option><option value="violet">Violet</option><option value="grey">Grey</option><option value="white">White</option></select></div>
+        <div class="field"><label>Multiplier band</label><select id="cl-b3"><option value="black">Black</option><option value="brown">Brown</option><option value="red">Red</option><option value="orange" selected>Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="blue">Blue</option><option value="violet">Violet</option><option value="grey">Grey</option><option value="white">White</option><option value="gold">Gold x0.1</option><option value="silver">Silver x0.01</option></select></div>
+        <div class="field"><label>Tolerance band</label><select id="cl-b4"><option value="brown">Brown +-1%</option><option value="red">Red +-2%</option><option value="gold" selected>Gold +-5%</option><option value="silver">Silver +-10%</option></select></div>
+      </div>
+      <button class="btn" data-run="col">Calculate</button>
+    </div>
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">Ideal-component formulas at the stated assumptions. Real circuits add component tolerances, power ratings and safe practice around mains voltage.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/electrical.js"></script>
+<script src="/engine/electronics.js"></script>
+
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
+    });
+  });
+  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
+  function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
+  function lines(id){ return $(id).value.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;}); }
+var run={
+    res:function(){ try{ show(ENGINOVA.electronics.resistors({values:lines('rs-v').map(Number),mode:$('rs-m').value})); }catch(e){ fail(e);} },
+    cap:function(){ try{ show(ENGINOVA.electronics.capacitance({values:lines('ca-v').map(Number),mode:$('ca-m').value})); }catch(e){ fail(e);} },
+    div:function(){ try{ show(ENGINOVA.electronics.voltageDivider({inputVoltage:num('dv-v'),r1:num('dv-r1'),r2:num('dv-r2')})); }catch(e){ fail(e);} },
+    imp:function(){ try{ show(ENGINOVA.electronics.reactance({frequency:num('im-f'),resistance:num('im-r'),inductance:num('im-l'),capacitance:num('im-c')})); }catch(e){ fail(e);} },
+    led:function(){ try{ show(ENGINOVA.electronics.ledResistor({supplyVoltage:num('le-vs'),ledForwardVoltage:num('le-vf'),ledCurrent:num('le-i')})); }catch(e){ fail(e);} },
+    rct:function(){ try{ show(ENGINOVA.electronics.rcTimeConstant({resistance:num('rc-r'),capacitance:num('rc-c')})); }catch(e){ fail(e);} },
+    col:function(){ try{ show(ENGINOVA.electronics.resistorColorCode({bands:[$('cl-b1').value,$('cl-b2').value,$('cl-b3').value,$('cl-b4').value]})); }catch(e){ fail(e);} },
+  };
+  document.querySelectorAll('[data-run]').forEach(function(b){ b.addEventListener('click',run[b.dataset.run]); });
+})();
+</script>
+</body>
+</html>

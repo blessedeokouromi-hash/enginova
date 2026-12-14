@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Wiring Calculator — ENGINOVA</title>
+<meta name="description" content="Room-by-room loads, circuit schedules, main breaker, cable estimates and distribution-board sizing.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">House wiring</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">House wiring &middot; live module</div>
+  <h1>house wiring calculations</h1>
+  <p style="color:var(--muted);max-width:640px">Every result shows its formula, steps and assumptions. Select a calculation:</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="rooms">Room loads</button>
+      <button data-p="circ">Circuit schedule</button>
+      <button data-p="main">Main breaker</button>
+      <button data-p="cable">Cable estimate</button>
+      <button data-p="db">Distribution board</button>
+    </div>
+
+    <div class="panel on" id="p-rooms">
+      <div class="two">
+        <div class="field"><label>Rooms (one per line: name, light points, sockets, special watts)</label><textarea id="rm-rooms" placeholder="one room per line: name, light points, sockets, special watts"></textarea></div>
+        <div class="field"><label>Watts per light point</label><input id="rm-pw" type="number" step="any" value="10"></div>
+        <div class="field"><label>VA per socket outlet</label><input id="rm-va" type="number" step="any" value="180"></div>
+      </div>
+      <button class="btn" data-run="rooms">Calculate</button>
+    </div>
+    <div class="panel" id="p-circ">
+      <div class="two">
+        <div class="field"><label>Rooms (same format as room loads)</label><textarea id="cs-rooms" placeholder="one room per line: name, light points, sockets, special watts"></textarea></div>
+        <div class="field"><label>Max lighting points per circuit</label><input id="cs-l" type="number" step="any" value="12"></div>
+        <div class="field"><label>Max outlets per socket circuit</label><input id="cs-s" type="number" step="any" value="8"></div>
+        <div class="field"><label>Dedicated-circuit threshold (W)</label><input id="cs-t" type="number" step="any" value="1000"></div>
+      </div>
+      <button class="btn" data-run="circ">Calculate</button>
+    </div>
+    <div class="panel" id="p-main">
+      <div class="two">
+        <div class="field"><label>Total connected load (VA) - or use rooms below</label><input id="mb-va" type="number" step="any"></div>
+        <div class="field"><label>Rooms (same format as room loads)</label><textarea id="mb-rooms" placeholder="optional: rooms instead of a VA total"></textarea></div>
+        <div class="field"><label>Voltage (V)</label><input id="mb-v" type="number" step="any" value="230"></div>
+        <div class="field"><label>System</label><select id="mb-sys"><option value="single" selected>Single-phase</option><option value="three">Three-phase (line-to-line)</option></select></div>
+        <div class="field"><label>Diversity (0.01-1, 1 = worst case)</label><input id="mb-d" type="number" step="any" value="1"></div>
+      </div>
+      <button class="btn" data-run="main">Calculate</button>
+    </div>
+    <div class="panel" id="p-cable">
+      <div class="two">
+        <div class="field"><label>Lighting circuits</label><input id="cb-l" type="number" step="any"></div>
+        <div class="field"><label>Socket circuits</label><input id="cb-s" type="number" step="any"></div>
+        <div class="field"><label>Other circuits</label><input id="cb-o" type="number" step="any"></div>
+        <div class="field"><label>Average route length (m)</label><input id="cb-r" type="number" step="any"></div>
+        <div class="field"><label>Cores per circuit</label><input id="cb-c" type="number" step="any" value="3"></div>
+        <div class="field"><label>Waste allowance (%)</label><input id="cb-w" type="number" step="any" value="20"></div>
+      </div>
+      <button class="btn" data-run="cable">Calculate</button>
+    </div>
+    <div class="panel" id="p-db">
+      <div class="two">
+        <div class="field"><label>Circuits</label><input id="db-c" type="number" step="any"></div>
+        <div class="field"><label>Spare ways</label><input id="db-sp" type="number" step="any" value="2"></div>
+      </div>
+      <button class="btn" data-run="db">Calculate</button>
+    </div>
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">Circuit grouping defaults are common practice, not your national wiring standard. Real installation work must follow IEC 60364, BS 7671, the NEC or your local code, and be carried out by a competent person. Never work on live wiring.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/electrical.js"></script>
+<script src="/engine/housewiring.js"></script>
+
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
+    });
+  });
+  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
+  function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
+  function lines(id){ return $(id).value.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;}); }
+var run={
+    rooms:function(){ try{ var rooms=lines('rm-rooms').map(function(l){var p=l.split(',').map(function(s){return s.trim();});var r={name:p[0],lightPoints:p[1],socketOutlets:p[2]};if(p[3]&&Number(p[3])>0) r.specialLoads=[{name:'special load',watts:Number(p[3])}];return r;}); show(ENGINOVA.houseWiring.roomLoads({rooms:rooms,lightingPointWatts:num('rm-pw'),socketOutletsVA:num('rm-va')})); }catch(e){ fail(e);} },
+    circ:function(){ try{ var rooms=lines('cs-rooms').map(function(l){var p=l.split(',').map(function(s){return s.trim();});var r={name:p[0],lightPoints:p[1],socketOutlets:p[2]};if(p[3]&&Number(p[3])>0) r.specialLoads=[{name:'special load',watts:Number(p[3])}];return r;}); show(ENGINOVA.houseWiring.circuitSchedule({rooms:rooms,maxPointsPerLightingCircuit:num('cs-l'),maxOutletsPerSocketCircuit:num('cs-s'),dedicatedThresholdW:num('cs-t')})); }catch(e){ fail(e);} },
+    main:function(){ try{ var i={totalVA:num('mb-va'),systemVoltage:num('mb-v'),system:$('mb-sys').value,diversity:num('mb-d')}; if(!i.totalVA){ i.rooms=lines('mb-rooms').map(function(l){var p=l.split(',').map(function(s){return s.trim();});return {name:p[0],lightPoints:p[1],socketOutlets:p[2]};}); } show(ENGINOVA.houseWiring.mainBreaker(i)); }catch(e){ fail(e);} },
+    cable:function(){ try{ show(ENGINOVA.houseWiring.cableEstimate({lightingCircuits:num('cb-l'),socketCircuits:num('cb-s'),otherCircuits:num('cb-o'),avgRouteLength:num('cb-r'),coresPerCircuit:num('cb-c'),wastePercent:num('cb-w')})); }catch(e){ fail(e);} },
+    db:function(){ try{ show(ENGINOVA.houseWiring.dbSizing({circuits:num('db-c'),spares:num('db-sp')})); }catch(e){ fail(e);} },
+  };
+  document.querySelectorAll('[data-run]').forEach(function(b){ b.addEventListener('click',run[b.dataset.run]); });
+})();
+</script>
+</body>
+</html>

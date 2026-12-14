@@ -23,4 +23,6 @@ function requireFields(obj, names) {
 
 function ratio(value, name) { return num(value, name, { min: 0, max: 1 }); }
 
-module.exports = { num, requireFields, ratio };
+const validateAPI = { num, requireFields, ratio };
+if (typeof module !== 'undefined' && module.exports) module.exports = validateAPI;
+else window.ENGINOVA = Object.assign(window.ENGINOVA || {}, { validate: validateAPI });

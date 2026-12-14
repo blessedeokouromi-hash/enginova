@@ -13,13 +13,14 @@ Staged build order from the master brief. Stage status: [x] done · [~] started 
 - [x] Honest status labels: live modules marked live, the rest marked in build / planned
 - [x] Engineering disclosure on every page: estimates, never certified designs, never invented standards
 
-## Stage 2 — Departments on the engine
-- [ ] House wiring: room-by-room planning, circuit schedules, DB design, material estimates
-- [ ] Power systems: generator sizing, load balancing, earthing
-- [ ] Mechanical: force, torque, pressure, motion, flow, thermodynamics
-- [ ] Civil/structural: quantities, concrete mixes, beam/column basics (labelled estimates)
-- [ ] Electronics: resistors, capacitors, series/parallel, semiconductor basics
-- Each module ships with its own test file before its page goes live.
+## Stage 2 — Departments on the engine (done 2026-12-14)
+- [x] House wiring: room-by-room loads, circuit schedule, main breaker, cable estimate, DB sizing
+- [x] Power systems: generator sizing with starting loads, phase balance, transformer sizing, earth-rod estimate
+- [x] Mechanical: force, torque, pressure, work, power, motion, pipe flow, Reynolds, heat, gas law, pump power
+- [x] Civil/structural: areas, concrete volumes, mix materials, block counts, rebar weight, cost estimate (labelled estimates)
+- [x] Electronics: resistor/capacitor networks, divider, reactance/impedance, LED resistor, RC time constant, 4-band colour code
+- [x] Each module shipped with its own test file before its page went live: 91 passing tests across 7 files
+- [x] Architecture fix: /engine files are now directly browser-loadable (UMD footers); the hand-maintained mirror assets/js/engine.js was removed, so pages run the exact tested source
 
 ## Stage 3 — Platform
 - [ ] Authentication (Supabase) + project ownership

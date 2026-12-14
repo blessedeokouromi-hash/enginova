@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Systems Calculator — ENGINOVA</title>
+<meta name="description" content="Generator sizing with motor starting loads, three-phase balance, transformer sizing and earth-electrode estimates.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Power systems</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Power systems &middot; live module</div>
+  <h1>power systems calculations</h1>
+  <p style="color:var(--muted);max-width:640px">Every result shows its formula, steps and assumptions. Select a calculation:</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="gen">Generator size</button>
+      <button data-p="bal">Phase balance</button>
+      <button data-p="tx">Transformer size</button>
+      <button data-p="rod">Earth rod resistance</button>
+    </div>
+
+    <div class="panel on" id="p-gen">
+      <div class="two">
+        <div class="field"><label>Loads (one per line: name, watts, starting factor; 1 = none)</label><textarea id="gen-loads" placeholder="pump, 1000, 3"></textarea></div>
+        <div class="field"><label>Margin</label><input id="gen-m" type="number" step="any" value="1.25"></div>
+        <div class="field"><label>Power factor</label><input id="gen-pf" type="number" step="any" value="0.8"></div>
+      </div>
+      <button class="btn" data-run="gen">Calculate</button>
+    </div>
+    <div class="panel" id="p-bal">
+      <div class="two">
+        <div class="field"><label>Loads (one per line: name, watts, phase a/b/c)</label><textarea id="bal-loads" placeholder="pump, 1500, a"></textarea></div>
+      </div>
+      <button class="btn" data-run="bal">Calculate</button>
+    </div>
+    <div class="panel" id="p-tx">
+      <div class="two">
+        <div class="field"><label>Real power (kW)</label><input id="tx-kw" type="number" step="any"></div>
+        <div class="field"><label>Power factor</label><input id="tx-pf" type="number" step="any" value="0.8"></div>
+        <div class="field"><label>Max loading (0.1-1)</label><input id="tx-ml" type="number" step="any" value="0.8"></div>
+      </div>
+      <button class="btn" data-run="tx">Calculate</button>
+    </div>
+    <div class="panel" id="p-rod">
+      <div class="two">
+        <div class="field"><label>Soil resistivity (ohm-m)</label><input id="rod-r" type="number" step="any"></div>
+        <div class="field"><label>Rod length (m)</label><input id="rod-l" type="number" step="any" value="2.5"></div>
+        <div class="field"><label>Rod diameter (m)</label><input id="rod-d" type="number" step="any" value="0.016"></div>
+      </div>
+      <button class="btn" data-run="rod">Calculate</button>
+    </div>
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">Catalogue sizes are common reference values, not rules. Earthing systems are verified by measurement on site, and protection settings must follow the standard applicable in your country and a qualified engineer.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/electrical.js"></script>
+<script src="/engine/power.js"></script>
+
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
+    });
+  });
+  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
+  function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
+  function lines(id){ return $(id).value.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;}); }
+var run={
+    gen:function(){ try{ var loads=lines('gen-loads').map(function(l){var p=l.split(',').map(function(s){return s.trim();});var o={name:p[0],watts:Number(p[1])};if(p[2]) o.startingFactor=Number(p[2]);return o;}); show(ENGINOVA.power.generatorSizing({loads:loads,margin:num('gen-m'),powerFactor:num('gen-pf')})); }catch(e){ fail(e);} },
+    bal:function(){ try{ var loads=lines('bal-loads').map(function(l){var p=l.split(',').map(function(s){return s.trim();});return {name:p[0],watts:Number(p[1]),phase:p[2]};}); show(ENGINOVA.power.phaseBalance({loads:loads})); }catch(e){ fail(e);} },
+    tx:function(){ try{ show(ENGINOVA.power.transformerSizing({realPowerKW:num('tx-kw'),powerFactor:num('tx-pf'),maxLoading:num('tx-ml')})); }catch(e){ fail(e);} },
+    rod:function(){ try{ show(ENGINOVA.power.rodResistance({soilResistivity:num('rod-r'),rodLength:num('rod-l'),rodDiameter:num('rod-d')})); }catch(e){ fail(e);} },
+  };
+  document.querySelectorAll('[data-run]').forEach(function(b){ b.addEventListener('click',run[b.dataset.run]); });
+})();
+</script>
+</body>
+</html>

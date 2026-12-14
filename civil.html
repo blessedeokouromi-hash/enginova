@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civil & Structural Calculator — ENGINOVA</title>
+<meta name="description" content="Areas, concrete quantities, mix materials, block counts, reinforcement weight and cost estimates, clearly labelled as planning estimates.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Civil & structural</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Civil & structural &middot; live module</div>
+  <h1>civil & structural calculations</h1>
+  <p style="color:var(--muted);max-width:640px">Every result shows its formula, steps and assumptions. Select a calculation:</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="area">Area</button>
+      <button data-p="vol">Concrete volume</button>
+      <button data-p="mix">Concrete mix materials</button>
+      <button data-p="blk">Blocks</button>
+      <button data-p="steel">Reinforcement weight</button>
+      <button data-p="cost">Cost estimate</button>
+    </div>
+
+    <div class="panel on" id="p-area">
+      <div class="two">
+        <div class="field"><label>Shape</label><select id="ar-shape"><option value="rectangle" selected>Rectangle</option><option value="circle">Circle</option><option value="triangle">Triangle</option></select></div>
+        <div class="field"><label>Length (m, rectangle)</label><input id="ar-l" type="number" step="any"></div>
+        <div class="field"><label>Width (m, rectangle)</label><input id="ar-w" type="number" step="any"></div>
+        <div class="field"><label>Radius (m, circle)</label><input id="ar-r" type="number" step="any"></div>
+        <div class="field"><label>Base (m, triangle)</label><input id="ar-b" type="number" step="any"></div>
+        <div class="field"><label>Height (m, triangle)</label><input id="ar-h" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="area">Calculate</button>
+    </div>
+    <div class="panel" id="p-vol">
+      <div class="two">
+        <div class="field"><label>Elements (one per line: name, type rect/cylinder, then length, width, depth - or diameter, height)</label><textarea id="cv-el" placeholder="slab, rect, 5, 4, 0.15"></textarea></div>
+        <div class="field"><label>Waste allowance (%)</label><input id="cv-w" type="number" step="any" value="5"></div>
+      </div>
+      <button class="btn" data-run="vol">Calculate</button>
+    </div>
+    <div class="panel" id="p-mix">
+      <div class="two">
+        <div class="field"><label>Wet volume (m3)</label><input id="cm-v" type="number" step="any"></div>
+        <div class="field"><label>Ratio (cement : sand : aggregate)</label><input id="cm-r" type="text" value="1:2:4"></div>
+        <div class="field"><label>Water/cement ratio</label><input id="cm-wc" type="number" step="any" value="0.5"></div>
+        <div class="field"><label>Bag weight (kg)</label><input id="cm-bag" type="number" step="any" value="50"></div>
+      </div>
+      <button class="btn" data-run="mix">Calculate</button>
+    </div>
+    <div class="panel" id="p-blk">
+      <div class="two">
+        <div class="field"><label>Wall area (m2)</label><input id="bk-a" type="number" step="any"></div>
+        <div class="field"><label>Wall length (m, alternative)</label><input id="bk-l" type="number" step="any"></div>
+        <div class="field"><label>Wall height (m, alternative)</label><input id="bk-h" type="number" step="any"></div>
+        <div class="field"><label>Openings area (m2)</label><input id="bk-o" type="number" step="any"></div>
+        <div class="field"><label>Block face length (m)</label><input id="bk-fl" type="number" step="any" value="0.45"></div>
+        <div class="field"><label>Block face height (m)</label><input id="bk-fh" type="number" step="any" value="0.225"></div>
+        <div class="field"><label>Waste (%)</label><input id="bk-w" type="number" step="any" value="5"></div>
+      </div>
+      <button class="btn" data-run="blk">Calculate</button>
+    </div>
+    <div class="panel" id="p-steel">
+      <div class="two">
+        <div class="field"><label>Bar diameter (mm)</label><input id="st-d" type="number" step="any" value="12"></div>
+        <div class="field"><label>Total length (m)</label><input id="st-l" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="steel">Calculate</button>
+    </div>
+    <div class="panel" id="p-cost">
+      <div class="two">
+        <div class="field"><label>Items (one per line: name, quantity, unit cost)</label><textarea id="ce-items" placeholder="cement, 7, 5000"></textarea></div>
+        <div class="field"><label>Contingency (%)</label><input id="ce-c" type="number" step="any" value="10"></div>
+      </div>
+      <button class="btn" data-run="cost">Calculate</button>
+    </div>
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">These are quantity estimates for planning. Nothing here is a certified structural design: real structures follow the applicable code and a qualified engineer.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/electrical.js"></script>
+<script src="/engine/civil.js"></script>
+
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
+    });
+  });
+  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
+  function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
+  function lines(id){ return $(id).value.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;}); }
+var run={
+    area:function(){ try{ show(ENGINOVA.civil.area({shape:$('ar-shape').value,length:num('ar-l'),width:num('ar-w'),radius:num('ar-r'),base:num('ar-b'),height:num('ar-h')})); }catch(e){ fail(e);} },
+    vol:function(){ try{ var els=lines('cv-el').map(function(l){var p=l.split(',').map(function(s){return s.trim();});if(p[1]==='cylinder') return {name:p[0],type:'cylinder',diameter:Number(p[2]),height:Number(p[3])};return {name:p[0],type:'rect',length:Number(p[2]),width:Number(p[3]),depth:Number(p[4])};}); show(ENGINOVA.civil.concreteVolume({elements:els,wastePercent:num('cv-w')})); }catch(e){ fail(e);} },
+    mix:function(){ try{ show(ENGINOVA.civil.concreteMix({wetVolume:num('cm-v'),ratio:$('cm-r').value,waterCementRatio:num('cm-wc'),bagKg:num('cm-bag')})); }catch(e){ fail(e);} },
+    blk:function(){ try{ show(ENGINOVA.civil.blockEstimate({wallArea:num('bk-a'),wallLength:num('bk-l'),wallHeight:num('bk-h'),openingsArea:num('bk-o'),blockFaceLength:num('bk-fl'),blockFaceHeight:num('bk-fh'),wastePercent:num('bk-w')})); }catch(e){ fail(e);} },
+    steel:function(){ try{ show(ENGINOVA.civil.steelWeight({diameter:num('st-d'),length:num('st-l')})); }catch(e){ fail(e);} },
+    cost:function(){ try{ var items=lines('ce-items').map(function(l){var p=l.split(',').map(function(s){return s.trim();});return {name:p[0],qty:Number(p[1]),unitCost:Number(p[2])};}); show(ENGINOVA.civil.costEstimate({items:items,contingencyPercent:num('ce-c')})); }catch(e){ fail(e);} },
+  };
+  document.querySelectorAll('[data-run]').forEach(function(b){ b.addEventListener('click',run[b.dataset.run]); });
+})();
+</script>
+</body>
+</html>

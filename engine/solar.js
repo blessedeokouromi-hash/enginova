@@ -2,7 +2,8 @@
    Deterministic, validated, every result carries formula, steps and assumptions. */
 'use strict';
 
-const { num, requireFields } = require('./validate');
+const validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
+const num = validateMod.num, requireFields = validateMod.requireFields;
 
 // Standard charge controller ratings (A)
 const STANDARD_CONTROLLER_RATINGS = [10, 15, 20, 30, 40, 50, 60, 80, 100, 125, 150, 200];
@@ -172,8 +173,10 @@ function generationEstimate(input) {
   ], ['Annual and seasonal variation is not modelled here; size conservatively for the lowest-yield month.']);
 }
 
-module.exports = {
+const solarAPI = {
   STANDARD_CONTROLLER_RATINGS,
   loadAssessment, inverterSizing, batteryCapacity, batteryBank,
   pvString, chargeControllerSizing, solarArraySizing, generationEstimate,
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = solarAPI;
+else window.ENGINOVA = Object.assign(window.ENGINOVA || {}, { solar: solarAPI });

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanical Calculator — ENGINOVA</title>
+<meta name="description" content="Force, torque, pressure, work and power, motion, pipe flow, heat, gases and pump power, with every step shown.">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C121D'/><path d='M9 23V9h14v3.4H13v3.2h8v3.4h-8V23z' fill='%233B82F6'/></svg>">
+<style>
+  .tool { max-width: 720px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tabs button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .field { margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  textarea { width: 100%; min-height: 88px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">ENGIN<span>OVA</span></a>
+    <div class="brand-sub">Mechanical</div>
+    <button class="menu-btn" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="main">
+      <a href="/">Home</a><a href="/solar.html">Solar</a><a href="/electrical.html">Electrical</a>
+      <button class="btn ghost" data-theme-toggle style="padding:6px 12px">Theme</button>
+    </nav>
+  </div>
+  <div class="drawer">
+    <a href="/">Home</a><a href="/solar.html">Solar &amp; Renewable Energy</a><a href="/electrical.html">Electrical Engineering</a><a href="/wiring.html">House Wiring</a><a href="/power.html">Power Systems</a><a href="/mechanical.html">Mechanical Engineering</a><a href="/civil.html">Civil &amp; Structural</a><a href="/electronics.html">Electronics</a><a href="/#modules">Modules</a><a href="/#roadmap">Roadmap</a><a href="#" data-theme-toggle>Toggle theme</a>
+  </div>
+</header>
+<main class="wrap" style="padding:32px 20px 64px">
+  <div class="eyebrow">Mechanical &middot; live module</div>
+  <h1>mechanical calculations</h1>
+  <p style="color:var(--muted);max-width:640px">Every result shows its formula, steps and assumptions. Select a calculation:</p>
+  <div class="tool card" style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="force">Force</button>
+      <button data-p="torq">Torque & pressure</button>
+      <button data-p="wrk">Work & power</button>
+      <button data-p="rot">Rotational power</button>
+      <button data-p="mot">Motion</button>
+      <button data-p="pipe">Pipe flow</button>
+      <button data-p="heat">Heat energy</button>
+      <button data-p="gas">Gas law (leave one blank)</button>
+      <button data-p="pump">Pump power</button>
+    </div>
+
+    <div class="panel on" id="p-force">
+      <div class="two">
+        <div class="field"><label>Mass (kg)</label><input id="f-m" type="number" step="any"></div>
+        <div class="field"><label>Acceleration (m/s2)</label><input id="f-a" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="force">Calculate</button>
+    </div>
+    <div class="panel" id="p-torq">
+      <div class="two">
+        <div class="field"><label>Force (N)</label><input id="t-f" type="number" step="any"></div>
+        <div class="field"><label>Radius (m) for torque</label><input id="t-r" type="number" step="any"></div>
+        <div class="field"><label>Area (m2) for pressure</label><input id="p-a" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="torq">Calculate</button>
+    </div>
+    <div class="panel" id="p-wrk">
+      <div class="two">
+        <div class="field"><label>Force (N)</label><input id="w-f" type="number" step="any"></div>
+        <div class="field"><label>Distance (m)</label><input id="w-d" type="number" step="any"></div>
+        <div class="field"><label>Time (s), for power</label><input id="w-t" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="wrk">Calculate</button>
+    </div>
+    <div class="panel" id="p-rot">
+      <div class="two">
+        <div class="field"><label>Torque (N·m)</label><input id="r-t" type="number" step="any"></div>
+        <div class="field"><label>Speed (rpm)</label><input id="r-rpm" type="number" step="any" value="1450"></div>
+      </div>
+      <button class="btn" data-run="rot">Calculate</button>
+    </div>
+    <div class="panel" id="p-mot">
+      <div class="two">
+        <div class="field"><label>Initial velocity u (m/s)</label><input id="m-u" type="number" step="any" value="0"></div>
+        <div class="field"><label>Acceleration (m/s2)</label><input id="m-a" type="number" step="any"></div>
+        <div class="field"><label>Time (s)</label><input id="m-t" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="mot">Calculate</button>
+    </div>
+    <div class="panel" id="p-pipe">
+      <div class="two">
+        <div class="field"><label>Flow rate (m3/s)</label><input id="pf-q" type="number" step="any"></div>
+        <div class="field"><label>Pipe diameter (m)</label><input id="pf-d" type="number" step="any"></div>
+        <div class="field"><label>Density (kg/m3) for Reynolds</label><input id="pf-rho" type="number" step="any" value="1000"></div>
+        <div class="field"><label>Viscosity (Pa·s) for Reynolds</label><input id="pf-mu" type="number" step="any" value="0.001"></div>
+      </div>
+      <button class="btn" data-run="pipe">Calculate</button>
+    </div>
+    <div class="panel" id="p-heat">
+      <div class="two">
+        <div class="field"><label>Mass (kg)</label><input id="h-m" type="number" step="any"></div>
+        <div class="field"><label>Specific heat (J/kg·K)</label><input id="h-c" type="number" step="any" value="4186"></div>
+        <div class="field"><label>Temperature change (K)</label><input id="h-dt" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="heat">Calculate</button>
+    </div>
+    <div class="panel" id="p-gas">
+      <div class="two">
+        <div class="field"><label>P1 (Pa)</label><input id="g-p1" type="number" step="any"></div>
+        <div class="field"><label>V1 (m3)</label><input id="g-v1" type="number" step="any"></div>
+        <div class="field"><label>T1 (K)</label><input id="g-t1" type="number" step="any"></div>
+        <div class="field"><label>P2 (Pa)</label><input id="g-p2" type="number" step="any"></div>
+        <div class="field"><label>V2 (m3)</label><input id="g-v2" type="number" step="any"></div>
+        <div class="field"><label>T2 (K, solved if blank)</label><input id="g-t2" type="number" step="any"></div>
+      </div>
+      <button class="btn" data-run="gas">Calculate</button>
+    </div>
+    <div class="panel" id="p-pump">
+      <div class="two">
+        <div class="field"><label>Flow rate (m3/s)</label><input id="pu-q" type="number" step="any"></div>
+        <div class="field"><label>Head (m)</label><input id="pu-h" type="number" step="any"></div>
+        <div class="field"><label>Efficiency (0.01-1)</label><input id="pu-e" type="number" step="any" value="0.7"></div>
+        <div class="field"><label>Fluid density (kg/m3)</label><input id="pu-rho" type="number" step="any" value="1000"></div>
+      </div>
+      <button class="btn" data-run="pump">Calculate</button>
+    </div>
+    <div id="out" style="margin-top:18px"></div>
+  </div>
+
+  <div class="warn" style="margin-top:20px">Classical physics formulas at the stated assumptions. Real machine design adds safety factors, material standards and a qualified engineer.</div>
+</main>
+
+<footer>
+  <div class="wrap"><div>ENGINOVA — Global Engineering Intelligence. © <span data-year>2026</span></div><div>Estimates only · not certified engineering</div></div>
+</footer>
+<script src="/engine/units.js"></script>
+<script src="/engine/validate.js"></script>
+<script src="/engine/electrical.js"></script>
+<script src="/engine/mechanical.js"></script>
+
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on'); $('out').innerHTML='';
+    });
+  });
+  function show(r){ var el=$('out'); el.className='result'; el.innerHTML='<div class="big">'+r.value+' <small>'+r.unit+'</small></div><div class="steps">'+[r.formula].concat(r.steps).join('\n')+'</div><div style="margin-top:10px;color:var(--muted);font-size:13px"><strong>Assumptions:</strong> '+r.assumptions.join(' ')+'</div>'; }
+  function fail(e){ var el=$('out'); el.className='warn'; el.textContent='Cannot calculate: '+e.message; }
+  function num(id){ var v=$(id).value.trim(); return v===''?null:Number(v); }
+  function lines(id){ return $(id).value.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;}); }
+var run={
+    force:function(){ try{ show(ENGINOVA.mechanical.force({mass:num('f-m'),acceleration:num('f-a')})); }catch(e){ fail(e);} },
+    torq:function(){ try{ show(ENGINOVA.mechanical.torque({force:num('t-f'),radius:num('t-r')})); if(num('p-a')!==null) show(ENGINOVA.mechanical.pressure({force:num('t-f'),area:num('p-a')})); }catch(e){ fail(e);} },
+    wrk:function(){ try{ var w=ENGINOVA.mechanical.work({force:num('w-f'),distance:num('w-d')}); show(w); if(num('w-t')!==null) show(ENGINOVA.mechanical.powerFromWork({work:w.value,time:num('w-t')})); }catch(e){ fail(e);} },
+    rot:function(){ try{ var w=ENGINOVA.mechanical.rpmToAngularVelocity({rpm:num('r-rpm')}); show(ENGINOVA.mechanical.rotationalPower({torque:num('r-t'),angularVelocity:w.value,rpm:num('r-rpm')})); }catch(e){ fail(e);} },
+    mot:function(){ try{ var i={initialVelocity:num('m-u'),acceleration:num('m-a'),time:num('m-t')}; show(ENGINOVA.mechanical.finalVelocity(i)); show(ENGINOVA.mechanical.displacement(i)); }catch(e){ fail(e);} },
+    pipe:function(){ try{ var v=ENGINOVA.mechanical.pipeVelocity({flowRate:num('pf-q'),diameter:num('pf-d')}); show(v); if(num('pf-rho')!==null) show(ENGINOVA.mechanical.reynolds({velocity:v.value,diameter:num('pf-d'),density:num('pf-rho'),dynamicViscosity:num('pf-mu')})); }catch(e){ fail(e);} },
+    heat:function(){ try{ show(ENGINOVA.mechanical.heatEnergy({mass:num('h-m'),specificHeat:num('h-c'),temperatureChange:num('h-dt')})); }catch(e){ fail(e);} },
+    gas:function(){ try{ show(ENGINOVA.mechanical.combinedGasLaw({pressure1:num('g-p1'),volume1:num('g-v1'),temperature1:num('g-t1'),pressure2:num('g-p2'),volume2:num('g-v2'),temperature2:num('g-t2')})); }catch(e){ fail(e);} },
+    pump:function(){ try{ show(ENGINOVA.mechanical.pumpPower({flowRate:num('pu-q'),head:num('pu-h'),efficiency:num('pu-e'),fluidDensity:num('pu-rho')})); }catch(e){ fail(e);} },
+  };
+  document.querySelectorAll('[data-run]').forEach(function(b){ b.addEventListener('click',run[b.dataset.run]); });
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
    formula, steps and assumptions so the UI can show the work. */
 'use strict';
 
-const { num, requireFields } = require('./validate');
+const validateMod = typeof require === 'function' ? require('./validate') : window.ENGINOVA.validate;
+const num = validateMod.num, requireFields = validateMod.requireFields;
 
 const COPPER_RESISTIVITY_20C = 1.724e-8;  // ohm·m
 const ALUMINIUM_RESISTIVITY_20C = 2.82e-8; // ohm·m
@@ -155,8 +156,10 @@ function transformerSizing(input) {
   ], ['No loading margin applied; size above the calculated kVA per your practice (e.g. 20–25 % headroom).']);
 }
 
-module.exports = {
+const electricalAPI = {
   COPPER_RESISTIVITY_20C, ALUMINIUM_RESISTIVITY_20C, STANDARD_CSA, STANDARD_BREAKER_RATINGS,
   ohmsLaw, powerDC, powerACSinglePhase, powerACThreePhase,
   voltageDrop, cableSizeForDrop, breakerSizing, powerFactorCorrection, transformerSizing,
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = electricalAPI;
+else window.ENGINOVA = Object.assign(window.ENGINOVA || {}, { electrical: electricalAPI });

@@ -36,4 +36,6 @@ function convert(value, from, to) {
 function cToF(c) { return c * 9 / 5 + 32; }
 function fToC(f) { return (f - 32) * 5 / 9; }
 
-module.exports = { convert, cToF, fToC, FACTORS };
+const unitsAPI = { convert, cToF, fToC, FACTORS };
+if (typeof module !== 'undefined' && module.exports) module.exports = unitsAPI;
+else window.ENGINOVA = Object.assign(window.ENGINOVA || {}, { units: unitsAPI });

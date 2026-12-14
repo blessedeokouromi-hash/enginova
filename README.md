@@ -4,9 +4,10 @@ A modular engineering platform: solar design, electrical calculations, house wir
 power systems, mechanical, civil/structural and electronics — over one shared,
 tested calculation engine.
 
-**Status: Stage 1 (foundation) live.** Two engineering modules are live with tested
-calculations. The remaining departments are under construction and labelled honestly
-in the interface. See `docs/DEVELOPMENT-CHECKLIST.md`.
+**Status: Stages 1–2 live.** Seven departments run tested calculations: solar,
+electrical, house wiring, power systems, mechanical, civil/structural and electronics.
+The platform stages (accounts, projects, equipment library, quotations, reports, AI
+assistant) follow. See `docs/DEVELOPMENT-CHECKLIST.md`.
 
 ## What is in this repository
 
@@ -15,9 +16,13 @@ in the interface. See `docs/DEVELOPMENT-CHECKLIST.md`.
 | `index.html` | Professional homepage with module status |
 | `solar.html` | Solar module: load assessment, inverter, battery, array, PV strings, controller |
 | `electrical.html` | Electrical module: Ohm's law, 3-phase power, voltage drop, breaker, power factor |
-| `engine/` | Node calculation library — the source of truth for all formulas |
-| `engine/tests/` | 30 automated tests (run: `npm test`) |
-| `assets/js/engine.js` | Browser mirror of the engine (kept in step with `engine/`) |
+| `wiring.html` | House wiring: room loads, circuit schedule, main breaker, cable estimate, DB |
+| `power.html` | Power systems: generator sizing, phase balance, transformer, earth rod |
+| `mechanical.html` | Mechanical: force, torque, pressure, work/power, motion, pipe flow, heat, gases, pumps |
+| `civil.html` | Civil/structural: areas, concrete quantities and mixes, blocks, rebar, cost estimate |
+| `electronics.html` | Electronics: resistor/capacitor networks, divider, reactance, LED resistor, colour code |
+| `engine/` | Node calculation library — the source of truth for all formulas, loaded directly by the pages |
+| `engine/tests/` | 91 automated tests across 7 files (run: `npm test`) |
 | `assets/css/` | Design tokens + components (light and dark) |
 | `sql/schema.sql` | Supabase schema with row-level security (Stage 3) |
 | `data/equipment.schema.json` | Equipment record schema with mandatory verification fields |
@@ -27,7 +32,7 @@ in the interface. See `docs/DEVELOPMENT-CHECKLIST.md`.
 
 ```bash
 npm install   # no dependencies required; installs nothing
-npm test      # runs the 30 engine tests with Node's built-in runner
+npm test      # runs the 91 engine tests with Node's built-in runner
 ```
 
 Open any page directly in a browser — there is no build step.
