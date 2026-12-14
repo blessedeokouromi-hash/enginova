@@ -122,34 +122,35 @@ function solarSingleLine(input) {
     if (perString > shown) body += txt(24 + shown * 32 + 4, y + 13, '+' + (perString - shown) + ' more', { size: 9 });
     body += wire(24, y + 9, 210, y + 9) + dot(210, y + 9);
   }
-  var busY = y0 + (strings - 1) * 46 / 2 + 9;
-  body += wire(210, y0 + 9, 210, y0 + (strings - 1) * 46 + 9) + wire(210, busY, 250, busY);
-  body += fuse(266, busY, 'DC protection ' + (has(s.dcProtectionA) ? lab(s.dcProtectionA, 'A') : '(rating not specified)'));
-  body += breaker(306, busY, 'DC isolator');
-  body += wire(322, busY, 350, busY);
+  var chainY = y0 + strings * 46 + 34;
+  body += wire(210, y0 + 9, 210, y0 + (strings - 1) * 46 + 9);
+  body += wire(210, y0 + (strings - 1) * 46 + 9, 210, chainY) + wire(210, chainY, 250, chainY);
+  body += fuse(266, chainY, 'DC protection ' + (has(s.dcProtectionA) ? lab(s.dcProtectionA, 'A') : '(rating not specified)'));
+  body += breaker(306, chainY, 'DC isolator');
+  body += wire(322, chainY, 350, chainY);
   var cLines = [(s.controllerName ? String(s.controllerName) : 'Charge controller / MPPT (name not specified)'),
     'MPPT window ' + lab(s.mpptMinVoltage, 'V') + ' to ' + lab(s.mpptMaxVoltage, 'V'),
     'Max input ' + lab(s.maxInputCurrent, 'A') + ' / ' + lab(s.maxPvWatts, 'W')];
-  body += box(350, busY - 36, 170, 72, cLines);
+  body += box(350, chainY - 36, 170, 72, cLines);
   var dcBusX = 560;
-  body += wire(520, busY, dcBusX, busY) + dot(dcBusX, busY);
-  body += txt(dcBusX + 6, busY - 6, 'DC bus ' + lab(s.dcVoltage, 'V'), { size: 10 });
+  body += wire(520, chainY, dcBusX, chainY) + dot(dcBusX, chainY);
+  body += txt(dcBusX + 6, chainY - 6, 'DC bus ' + lab(s.dcVoltage, 'V'), { size: 10 });
   var invX = 620;
   var iLines = [(s.inverterName ? String(s.inverterName) : 'Inverter (name not specified)'),
     lab(s.continuousW, 'W continuous'), 'Charger ' + lab(s.chargerCurrentA, 'A')];
-  body += box(invX, busY - 36, 150, 72, iLines);
-  body += wire(dcBusX, busY, invX, busY);
+  body += box(invX, chainY - 36, 150, 72, iLines);
+  body += wire(dcBusX, chainY, invX, chainY);
   var acX = 800;
-  body += wire(invX + 150, busY, acX, busY) + breaker(acX, busY, 'AC breaker ' + (has(s.acBreakerA) ? lab(s.acBreakerA, 'A') : '(rating not specified)'));
-  body += wire(acX + 16, busY, acX + 16, busY) + txt(acX + 24, busY + 4, 'Loads', { size: 11 }) + box(acX + 20, busY - 22, 64, 44, ['AC', 'loads']);
-  var batY = busY + 150;
-  body += wire(dcBusX, busY, dcBusX, batY) + breaker(dcBusX, busY + 60, 'Battery breaker ' + (has(s.batteryBreakerA) ? lab(s.batteryBreakerA, 'A') : '(rating not specified)'));
+  body += wire(invX + 150, chainY, acX, chainY) + breaker(acX, chainY, 'AC breaker ' + (has(s.acBreakerA) ? lab(s.acBreakerA, 'A') : '(rating not specified)'));
+  body += wire(acX + 16, chainY, acX + 20, chainY) + box(acX + 20, chainY - 22, 64, 44, ['AC', 'loads']);
+  var batY = chainY + 150;
+  body += wire(dcBusX, chainY, dcBusX, batY) + breaker(dcBusX, chainY + 60, 'Battery breaker ' + (has(s.batteryBreakerA) ? lab(s.batteryBreakerA, 'A') : '(rating not specified)'));
   var bLines = [(s.batteryName ? String(s.batteryName) : 'Battery bank (name not specified)'),
     lab(s.batteryVoltage, 'V') + ' / ' + lab(s.capacityAh, 'Ah'),
     'Max charge ' + lab(s.maxChargeA, 'A') + ', max discharge ' + lab(s.maxDischargeA, 'A')];
   body += box(dcBusX - 85, batY, 170, 72, bLines) + txt(dcBusX - 77, batY - 10, '+', { size: 14, bold: true }) + txt(dcBusX + 71, batY - 10, '−', { size: 14, bold: true });
   if (s.gridConnected) {
-    body += wire(invX + 75, busY + 36, invX + 75, batY) + txt(invX + 83, batY - 14, 'Grid (if export enabled)', { size: 10 }) +
+    body += wire(invX + 75, chainY + 36, invX + 75, batY) + txt(invX + 83, batY - 14, 'Grid (if export enabled)', { size: 10 }) +
       box(invX + 30, batY, 90, 44, ['Grid', 'supply']);
   }
   ['panelVoc', 'panelVmp', 'panelIsc'].forEach(function (k) { if (!has(s[k])) missing.push(k); });
